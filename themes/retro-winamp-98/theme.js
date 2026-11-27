@@ -277,6 +277,24 @@ const mountDeck = (container) => {
   };
 };
 
+const unregIcons = LastWave.ui.registerIconPack(
+  {
+    home: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v1h2v1h2v2h2v2h-2v8H9v-5H7v5H3V7H1V5h2V3h2V2h2V1z"/></svg>',
+    search: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 2h5v1h2v2h1v4h-1v2h-2v1H5v-1H3V9H2V5h1V3h2V2zm1 2v1H4v4h1v1h4V9h1V5H9V4H6zm5 8h2v1h1v2h-2v-1h-1v-2z"/></svg>',
+    stats: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 8h3v6H2V8zm4-6h3v12H6V2zm4 4h3v8h-3V6z"/></svg>',
+    library: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 2h3v12H2V2zm4 0h3v12H6V2zm4 1h4v11h-4V3z"/></svg>',
+    queue: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 3h8v2H2V3zm0 4h6v2H2V7zm0 4h5v2H2v-2zm9-6h3v7h-2V7h-1V5zm-1 6h3v3h-3v-3z"/></svg>',
+    podcast: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 2h6v1h2v2h1v5h-2V5h-1V4H5v1H4v5H2V5h1V3h2V2zm2 5h2v7H7V7z"/></svg>',
+    jam: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M3 3h4v4H3V3zm6 1h4v4H9V4zM2 9h6v5H2V9zm7 1h5v4H9v-4z"/></svg>',
+    settings: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M6 1h4v2h2l1-1 2 2-1 1v2h2v4h-2v2l1 1-2 2-1-1h-2v2H6v-2H4l-1 1-2-2 1-1V9H0V7h2V5L1 4l2-2 1 1h2V1zm1 5v4h2V6H7z"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4V2z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M3 2h4v12H3V2zm6 0h4v12H9V2z"/></svg>',
+    heart: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v2h-2v2H9v2H7v-2H5v-2H3V8H2V4h1V3z"/></svg>',
+    radio: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M3 2h2v3h9v9H2V5h1V2zm1 5v5h8V7H4zm2 2h2v2H6V9z"/></svg>'
+  },
+  pluginId
+);
+
 const unregNp = LastWave.ui.registerNowPlayingView({ id: 'retro-winamp-np', mount: mountDeck }, pluginId);
 const unregApp = LastWave.ui.registerCustomApp(
   { id: 'retro-deck-app', route: '/app/retro-deck', title: 'Retro Deck', mount: mountDeck },
@@ -288,6 +306,7 @@ const unregSide = LastWave.ui.registerSidebarItem(
 );
 
 return () => {
+  unregIcons();
   unregBar();
   unregNp();
   unregApp();
