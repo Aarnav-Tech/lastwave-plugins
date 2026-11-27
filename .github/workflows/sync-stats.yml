@@ -1,0 +1,77 @@
+name: Sync Registry Stars
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-stars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update star counts in registry.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          reg_path = Path("registry.json")
+          data = json.loads(reg_path.read_text(encoding="utf-8"))
+          plugins = data.get("plugins")
+          if not isinstance(plugins, list):
+              raise SystemExit("registry.json missing plugins array")
+
+          token = os.environ.get("GITHUB_TOKEN", "")
+          headers = {"User-Agent": "LastWave-Registry-Stats", "Accept": "application/vnd.github+json"}
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          star_cache = {}
+          changed = False
+
+          for item in plugins:
+              if not isinstance(item, dict) or item.get("source") != "external":
+                  continue
+              repo = str(item.get("repo") or "").strip("/")
+              if "/" not in repo:
+                  continue
+              if repo not in star_cache:
+                  try:
+                      req = urllib.request.Request(f"https://api.github.com/repos/{repo}", headers=headers)
+                      with urllib.request.urlopen(req, timeout=15) as resp:
+                          meta = json.loads(resp.read().decode("utf-8"))
+                      star_cache[repo] = max(0, int(meta.get("stargazers_count") or 0))
+                  except Exception as exc:
+                      print(f"Skipping {repo}: {exc}")
+                      star_cache[repo] = None
+
+              stars = star_cache[repo]
+              if stars is not None and item.get("stars") != stars:
+                  item["stars"] = stars
+                  changed = True
+
+          if changed:
+              reg_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+              print("Updated stars in registry.json")
+          else:
+              print("No star changes detected.")
+          EOF
+
+      - name: Commit updated stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet registry.json; then
+            git add registry.json
+            git commit -m "chore: sync plugin star counts"
+            git push
+          fi

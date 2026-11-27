@@ -41,6 +41,9 @@ Every plugin folder must include a `manifest.json` file:
 | `tags` | No | Array of lowercase filter tags |
 | `previews` | Recommended | `1` to `10` relative image paths (`16:10` aspect ratio recommended, max `10`). Legacy single `"preview"` strings are normalized automatically. |
 | `updatedAt` | No | ISO date `"YYYY-MM-DD"` |
+| `featured` | No | Registry-only `boolean` highlighting the plugin in the Discover Hero Spotlight |
+| `staffPick` | No | Registry-only `boolean` granting a Staff Pick badge and ranking boost |
+| `stars` | No | Registry-only integer synced daily by `.github/workflows/sync-stats.yml` |
 | `entry` | Yes | `colors.json` (palette), `theme.css` (theme), `snippet.css` (snippet), or `widget.js` (widget) |
 
 ---

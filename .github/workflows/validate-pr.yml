@@ -57,6 +57,12 @@ jobs:
               assert isinstance(tags, list), f"tags must be an array for {pid}"
               assert isinstance(previews, list) and 1 <= len(previews) <= 10, f"previews must contain 1..10 items for {pid}"
               assert updated_at and date_re.match(updated_at), f"Invalid updatedAt ISO date for {pid}"
+              if "featured" in item:
+                  assert isinstance(item["featured"], bool), f"featured must be a boolean for {pid}"
+              if "staffPick" in item:
+                  assert isinstance(item["staffPick"], bool), f"staffPick must be a boolean for {pid}"
+              if "stars" in item:
+                  assert isinstance(item["stars"], int) and item["stars"] >= 0, f"stars must be a non-negative integer for {pid}"
 
               if source == "official":
                   rel_path = item.get("path")
