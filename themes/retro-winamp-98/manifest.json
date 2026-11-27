@@ -1,0 +1,19 @@
+{
+  "id": "retro-winamp-98",
+  "name": "Retro Winamp 98",
+  "type": "theme",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "Full Retro Win98 & Winamp UI overhaul with beveled 3D chrome, CRT spectrum deck, and custom player bar.",
+  "tags": ["retro", "winamp", "win98", "crt", "visualizer", "custom-ui"],
+  "previews": [],
+  "swatch": ["#c0c0c0", "#000080", "#00ff66", "#1a1a1a"],
+  "updatedAt": "2026-11-27",
+  "entry": "theme.css",
+  "script": "theme.js"
+}

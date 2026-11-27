@@ -1,0 +1,81 @@
+/* Retro Winamp 98 — Full Spicetify-Style UI Overhaul (apiVersion: 1) */
+
+:root {
+  --lw-bg: #1e2028;
+  --lw-bg-deep: #14161c;
+  --lw-bg-base: #1e2028;
+  --lw-surface: #282b36;
+  --lw-surface-raised: #303441;
+  --lw-bg-elevated: #303441;
+  --lw-surface-hover: #3a3f4f;
+  --lw-surface-overlay: #353947;
+
+  --lw-panel-translucent: #262934;
+  --lw-dock-translucent: #c0c0c0;
+  --lw-rail-translucent: #232630;
+
+  --lw-outline: #565b6e;
+  --lw-outline-soft: #434758;
+  --lw-outline-subtle: #434758;
+  --lw-divider: #434758;
+
+  --lw-text-primary: #f1f5f9;
+  --lw-text-secondary: #b7c0d0;
+  --lw-text-tertiary: #8490a6;
+
+  --lw-accent: #00ff66;
+  --lw-accent-subtle: rgba(0, 255, 102, 0.14);
+  --lw-on-accent: #06140b;
+  --lw-focus-ring: #00ff66;
+
+  --lw-font-family: "Consolas", "Lucida Console", "Courier New", monospace;
+}
+
+/* Force crisp 0px retro corners across shell & cards */
+[data-lw="app-shell"] *,
+[data-lw="sidebar"] *,
+[data-lw="main-stage"] * {
+  border-radius: 0px !important;
+}
+
+/* Subtle CRT scanline overlay */
+[data-lw="app-shell"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.09) 3px
+  );
+}
+
+[data-lw="title-bar"] {
+  background: linear-gradient(90deg, #000080, #1084d0) !important;
+  border-bottom: 2px solid #dfdfdf !important;
+}
+
+[data-lw="sidebar"] {
+  background: #232630 !important;
+  border-right: 2px solid #565b6e !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: #000080 !important;
+  color: #ffffff !important;
+  border: 1px solid #dfdfdf !important;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040;
+}
+
+[data-lw="shelf"],
+[data-lw="track-row"] {
+  border: 1px solid #434758;
+}
+
+[data-lw="track-row"][data-active="true"] {
+  background: #000080 !important;
+  color: #00ff66 !important;
+}
