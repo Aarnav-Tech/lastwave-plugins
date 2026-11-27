@@ -1,0 +1,28 @@
+@keyframes lw-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-lw="now-playing"] [data-lw="artwork"] {
+  border-radius: 9999px !important;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  animation: lw-vinyl-spin 18s linear infinite;
+}
+
+[data-lw="now-playing"] [data-lw="artwork"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: var(--lw-bg, #0e0e0e);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}

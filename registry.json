@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "type": "palette",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "author": "Clash-Projects",
+      "description": "Soothing pastel dark palette with mauve accents across every LastWave surface.",
+      "path": "palettes/catppuccin-mocha",
+      "entry": "colors.json",
+      "swatch": ["#1e1e2e", "#313244", "#cba6f7"]
+    },
+    {
+      "id": "glass-minimal",
+      "name": "Glass Minimal",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "author": "Clash-Projects",
+      "description": "Floating translucent dock, soft top-lit surfaces, and clean minimal framing.",
+      "path": "themes/glass-minimal",
+      "entry": "theme.css"
+    },
+    {
+      "id": "spinning-vinyl",
+      "name": "Spinning Vinyl",
+      "type": "snippet",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "author": "Clash-Projects",
+      "description": "Turns the Now Playing artwork into a smoothly rotating vinyl disc with a center spindle.",
+      "path": "snippets/spinning-vinyl",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "now-playing-ambient",
+      "name": "Now Playing Ambient",
+      "type": "widget",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "author": "Clash-Projects",
+      "description": "Sandboxed ambient telemetry card showing live artwork glow, codec badge, and progress.",
+      "path": "widgets/now-playing-ambient",
+      "entry": "widget.js"
+    }
+  ]
+}

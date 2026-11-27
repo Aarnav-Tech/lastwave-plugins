@@ -1,0 +1,61 @@
+name: Validate Plugins PR
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate registry and manifests
+        run: |
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          valid_types = {"palette", "theme", "snippet", "widget"}
+
+          registry_path = root / "registry.json"
+          registry = json.loads(registry_path.read_text(encoding="utf-8"))
+          assert isinstance(registry.get("plugins"), list), "registry.json must contain a plugins array"
+
+          seen_ids = set()
+          for item in registry["plugins"]:
+              pid = item.get("id")
+              ptype = item.get("type")
+              rel_path = item.get("path")
+              entry = item.get("entry")
+
+              assert pid and pid not in seen_ids, f"Duplicate or missing id: {pid}"
+              seen_ids.add(pid)
+              assert ptype in valid_types, f"Invalid type '{ptype}' for {pid}"
+              assert item.get("apiVersion") == 1, f"apiVersion must be 1 for {pid}"
+              assert rel_path and entry, f"Missing path or entry for {pid}"
+
+              folder = root / rel_path
+              assert folder.is_dir(), f"Missing plugin directory: {folder}"
+
+              manifest_file = folder / "manifest.json"
+              assert manifest_file.is_file(), f"Missing manifest.json in {folder}"
+              manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+
+              for req in ("id", "name", "type", "version", "apiVersion", "minAppVersion", "author", "description", "entry"):
+                  assert req in manifest, f"Missing '{req}' in {manifest_file}"
+
+              assert manifest["id"] == pid, f"Manifest id mismatch in {manifest_file}"
+              assert manifest["type"] == ptype, f"Manifest type mismatch in {manifest_file}"
+              assert manifest["apiVersion"] == 1, f"Manifest apiVersion must be 1 in {manifest_file}"
+              assert manifest["entry"] == entry, f"Manifest entry mismatch in {manifest_file}"
+
+              entry_file = folder / entry
+              assert entry_file.is_file(), f"Missing entry file: {entry_file}"
+              if entry.endswith(".json"):
+                  json.loads(entry_file.read_text(encoding="utf-8"))
+
+          print(f"Validated {len(seen_ids)} plugins successfully.")
+          EOF

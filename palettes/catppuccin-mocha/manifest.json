@@ -1,0 +1,11 @@
+{
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "type": "palette",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "3.0.0",
+  "author": "Clash-Projects",
+  "description": "Soothing pastel dark palette with mauve accents across every LastWave surface.",
+  "entry": "colors.json"
+}
