@@ -1,0 +1,18 @@
+{
+  "id": "gta-vi-vice-dusk",
+  "name": "GTA VI — Vice Dusk",
+  "type": "theme",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "Leonida sunset gradient blending midnight violet, magenta plum, and warm Vice City coral glow.",
+  "tags": ["gta-vi", "vice-city", "gradient", "neon", "dark", "purple"],
+  "previews": ["previews/1.jpg"],
+  "swatch": ["#120721", "#441450", "#ff4fa3", "#ff7a59"],
+  "updatedAt": "2026-11-27",
+  "entry": "theme.css"
+}

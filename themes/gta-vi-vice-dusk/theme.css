@@ -1,0 +1,76 @@
+/* GTA VI — Vice Dusk Theme for LastWave (apiVersion: 1) */
+
+:root {
+  --lw-bg: #120721;
+  --lw-bg-deep: #0c0417;
+  --lw-bg-base: #120721;
+  --lw-surface: rgba(38, 14, 62, 0.56);
+  --lw-surface-raised: rgba(29, 10, 48, 0.92);
+  --lw-bg-elevated: rgba(29, 10, 48, 0.92);
+  --lw-surface-hover: rgba(255, 110, 180, 0.12);
+  --lw-surface-overlay: rgba(255, 110, 180, 0.14);
+
+  --lw-panel-translucent: rgba(22, 8, 38, 0.84);
+  --lw-dock-translucent: rgba(18, 6, 32, 0.86);
+  --lw-rail-translucent: rgba(16, 6, 29, 0.78);
+
+  --lw-outline: rgba(255, 128, 192, 0.18);
+  --lw-outline-soft: rgba(255, 128, 192, 0.1);
+  --lw-outline-subtle: rgba(255, 128, 192, 0.1);
+  --lw-divider: rgba(255, 128, 192, 0.12);
+
+  --lw-text-primary: #fbf3ff;
+  --lw-text-secondary: #d7bedf;
+  --lw-text-tertiary: #9e7cb4;
+
+  --lw-accent: #ff5ca8;
+  --lw-accent-subtle: rgba(255, 92, 168, 0.18);
+  --lw-on-accent: #140522;
+  --lw-focus-ring: #ff85bf;
+
+  --lw-wash-hover: rgba(255, 108, 180, 0.11);
+  --lw-wash-pressed: rgba(255, 108, 180, 0.19);
+  --lw-success: #4ade80;
+  --lw-warn: #fbbf24;
+  --lw-warning: #fbbf24;
+  --lw-danger: #fb7185;
+}
+
+/* Full Vice Dusk sunset backdrop across the app shell */
+[data-lw="app-shell"] {
+  background:
+    radial-gradient(ellipse 80% 70% at 88% 92%, rgba(255, 115, 76, 0.36), transparent 62%),
+    radial-gradient(ellipse 75% 65% at 52% 48%, rgba(114, 29, 108, 0.55), transparent 72%),
+    radial-gradient(ellipse 65% 55% at 12% 15%, rgba(65, 18, 104, 0.48), transparent 70%),
+    linear-gradient(145deg, #0d051a 0%, #240b3a 44%, #4f1848 78%, #6d263e 100%) !important;
+}
+
+[data-lw="title-bar"] {
+  background: rgba(14, 5, 26, 0.55);
+  border-bottom: 1px solid rgba(255, 128, 192, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+[data-lw="sidebar"] {
+  background: rgba(16, 6, 29, 0.62);
+  border-right: 1px solid rgba(255, 128, 192, 0.1);
+  backdrop-filter: blur(20px);
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: linear-gradient(90deg, rgba(255, 92, 168, 0.24), rgba(255, 122, 89, 0.16));
+  border-color: rgba(255, 112, 184, 0.34);
+  box-shadow: 0 4px 18px rgba(255, 79, 163, 0.18);
+}
+
+[data-lw="player-bar"] {
+  background: linear-gradient(90deg, rgba(22, 7, 38, 0.88), rgba(48, 15, 58, 0.86), rgba(66, 22, 48, 0.88));
+  border-top: 1px solid rgba(255, 128, 192, 0.16);
+  backdrop-filter: blur(24px);
+}
+
+[data-lw="now-playing"] {
+  background:
+    radial-gradient(ellipse 75% 70% at 85% 90%, rgba(255, 115, 76, 0.32), transparent 65%),
+    linear-gradient(145deg, #0d051a 0%, #290c40 50%, #5b1d47 100%);
+}
