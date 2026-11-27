@@ -1,44 +1,61 @@
-/* Retro Winamp 98 — Full Spicetify-Style UI Overhaul (apiVersion: 1) */
+/* Retro Winamp 98 v2.0 — Ultimate Win98 & Winamp 2.x Chrome Overhaul (apiVersion: 1) */
 
 :root {
-  --lw-bg: #1e2028;
-  --lw-bg-deep: #14161c;
-  --lw-bg-base: #1e2028;
-  --lw-surface: #282b36;
-  --lw-surface-raised: #303441;
-  --lw-bg-elevated: #303441;
-  --lw-surface-hover: #3a3f4f;
-  --lw-surface-overlay: #353947;
+  --lw-bg: #1b1d24;
+  --lw-bg-deep: #12141a;
+  --lw-bg-base: #1b1d24;
+  --lw-surface: #252832;
+  --lw-surface-raised: #2d313d;
+  --lw-bg-elevated: #2d313d;
+  --lw-surface-hover: #363b4a;
+  --lw-surface-overlay: #333846;
 
-  --lw-panel-translucent: #262934;
+  --lw-panel-translucent: #252832;
   --lw-dock-translucent: #c0c0c0;
-  --lw-rail-translucent: #232630;
+  --lw-rail-translucent: #22252e;
 
-  --lw-outline: #565b6e;
-  --lw-outline-soft: #434758;
-  --lw-outline-subtle: #434758;
-  --lw-divider: #434758;
+  --lw-outline: #6c7285;
+  --lw-outline-soft: #484d5e;
+  --lw-outline-subtle: #3d4252;
+  --lw-divider: #454a5b;
 
-  --lw-text-primary: #f1f5f9;
-  --lw-text-secondary: #b7c0d0;
-  --lw-text-tertiary: #8490a6;
+  --lw-text-primary: #f4f7fb;
+  --lw-text-secondary: #c2cad8;
+  --lw-text-tertiary: #8d97aa;
 
   --lw-accent: #00ff66;
-  --lw-accent-subtle: rgba(0, 255, 102, 0.14);
-  --lw-on-accent: #06140b;
+  --lw-accent-subtle: rgba(0, 255, 102, 0.16);
+  --lw-on-accent: #05160b;
   --lw-focus-ring: #00ff66;
 
+  --lw-wash-hover: rgba(255, 255, 255, 0.08);
+  --lw-wash-pressed: rgba(0, 0, 0, 0.25);
+
+  --lw-shadow-lift: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  --lw-shadow-artwork: 4px 4px 0 rgba(0, 0, 0, 0.6);
+  --lw-shadow-panel: -4px 0 0 rgba(0, 0, 0, 0.5);
+  --lw-shadow-flyout: 4px 4px 0 rgba(0, 0, 0, 0.65);
+  --lw-shadow-modal: 6px 6px 0 rgba(0, 0, 0, 0.7);
+  --lw-shadow-transport: none;
+
+  --lw-dock-h: 78px;
   --lw-font-family: "Consolas", "Lucida Console", "Courier New", monospace;
+  --lw-font-display: "Consolas", "Lucida Console", "Courier New", monospace;
 }
 
-/* Force crisp 0px retro corners across shell & cards */
+/* Force crisp 0px retro corners across entire shell, dialogs, and popovers */
 [data-lw="app-shell"] *,
 [data-lw="sidebar"] *,
-[data-lw="main-stage"] * {
+[data-lw="main-stage"] *,
+dialog,
+dialog *,
+.lw-popover,
+.lw-popover *,
+.lw-tooltip {
   border-radius: 0px !important;
 }
 
-/* Subtle CRT scanline overlay */
+/* Subtle CRT phosphor scanline overlay */
 [data-lw="app-shell"]::after {
   content: "";
   position: fixed;
@@ -49,33 +66,128 @@
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.09) 3px
+    rgba(0, 0, 0, 0.07) 3px
   );
 }
 
+/* Classic Win98 Royal Blue Title Bar */
 [data-lw="title-bar"] {
-  background: linear-gradient(90deg, #000080, #1084d0) !important;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  border-bottom: 2px solid #ffffff !important;
+  box-shadow: inset 0 -1px 0 #404040;
+  color: #ffffff !important;
+}
+
+[data-lw="title-bar"] input {
+  background: #0a0d12 !important;
+  color: #00ff66 !important;
+  border-top: 2px solid #404040 !important;
+  border-left: 2px solid #404040 !important;
+  border-right: 2px solid #dfdfdf !important;
   border-bottom: 2px solid #dfdfdf !important;
 }
 
+/* Left Sidebar Rail — Winamp Dark Chrome */
 [data-lw="sidebar"] {
-  background: #232630 !important;
+  background: #22252e !important;
   border-right: 2px solid #565b6e !important;
+  box-shadow: inset -1px 0 0 #101218;
+}
+
+[data-lw="sidebar-item"] {
+  border: 1px solid transparent !important;
+  color: #c2cad8 !important;
+}
+
+[data-lw="sidebar-item"]:hover {
+  background: #2d3240 !important;
+  border-top: 1px solid #6c7285 !important;
+  border-left: 1px solid #6c7285 !important;
+  border-right: 1px solid #12141a !important;
+  border-bottom: 1px solid #12141a !important;
+  color: #ffffff !important;
 }
 
 [data-lw="sidebar-item"][data-active="true"] {
   background: #000080 !important;
-  color: #ffffff !important;
-  border: 1px solid #dfdfdf !important;
-  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040;
+  color: #00ff66 !important;
+  border-top: 1px solid #ffffff !important;
+  border-left: 1px solid #ffffff !important;
+  border-right: 1px solid #404040 !important;
+  border-bottom: 1px solid #404040 !important;
 }
 
+[data-lw="sidebar-item"][data-active="true"]::before {
+  background: #00ff66 !important;
+}
+
+/* Main Stage & Cards */
+[data-lw="main-stage"] {
+  background: #1b1d24 !important;
+}
+
+[data-lw="hero-header"],
 [data-lw="shelf"],
+[data-lw="plugin-store-card"],
+[data-lw="settings-page"] section {
+  border-top: 1px solid #565b6e !important;
+  border-left: 1px solid #565b6e !important;
+  border-right: 1px solid #0e1015 !important;
+  border-bottom: 1px solid #0e1015 !important;
+  background: #252832 !important;
+}
+
+/* Track Rows & Tables */
+[data-lw="track-table"] {
+  border: 1px solid #484d5e;
+  background: #16181f;
+}
+
 [data-lw="track-row"] {
-  border: 1px solid #434758;
+  border-bottom: 1px solid #2b2f3b;
+}
+
+[data-lw="track-row"]:hover {
+  background: #2d3240 !important;
 }
 
 [data-lw="track-row"][data-active="true"] {
   background: #000080 !important;
   color: #00ff66 !important;
+}
+
+[data-lw="track-row"][data-active="true"] * {
+  color: #00ff66 !important;
+}
+
+/* Artwork Sunken Frame */
+[data-lw="artwork"] {
+  border-top: 1px solid #101218;
+  border-left: 1px solid #101218;
+  border-right: 1px solid #6c7285;
+  border-bottom: 1px solid #6c7285;
+}
+
+/* Side Drawers, Dialogs & Popovers — Win98 Bevel */
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  background: #22252e !important;
+  border-left: 2px solid #6c7285 !important;
+}
+
+dialog,
+.lw-popover,
+.lw-tooltip {
+  background: #252832 !important;
+  border-top: 2px solid #dfdfdf !important;
+  border-left: 2px solid #dfdfdf !important;
+  border-right: 2px solid #404040 !important;
+  border-bottom: 2px solid #404040 !important;
+}
+
+/* Lyrics Active Highlight */
+[data-lw="lyrics-line"][data-active="true"] {
+  color: #00ff66 !important;
+  text-shadow: 0 0 10px rgba(0, 255, 102, 0.45);
 }
