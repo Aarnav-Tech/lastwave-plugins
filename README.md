@@ -4,7 +4,7 @@ Official hybrid dual-source plugin marketplace for **LastWave Desktop** (`apiVer
 
 Supports **4 mod types** only (no keymaps):
 - **Palettes** (`colors.json`) — Color tokens (`--lw-*`)
-- **Themes** (`theme.css`) — Full surface & layout styling
+- **Themes** (`theme.css` + optional `theme.js`) — Full surface & layout styling, custom shell/Now Playing/Player Bar views, custom routes, and SVG icon packs (`window.LastWave`)
 - **Snippets** (`snippet.css`) — Targeted CSS enhancements using `data-lw-*` hooks
 - **Widgets** (`widget.js`) — Read-only playback telemetry cards isolated inside sandboxed `<iframe>` containers
 
