@@ -1,12 +1,12 @@
 # LastWave Theming & Plugin Guide (`apiVersion: 1`)
 
-LastWave supports **4 plugin types**: `palette`, `theme`, `snippet`, and `widget`.
+LastWave Desktop supports **4 plugin types**: `palette`, `theme`, `snippet`, and `widget` (keymaps are intentionally unsupported).
 
 ---
 
 ## 1. `manifest.json` Schema
 
-Every plugin folder must contain a `manifest.json` file:
+Every plugin folder must include a `manifest.json` file:
 
 ```json
 {
@@ -16,22 +16,31 @@ Every plugin folder must contain a `manifest.json` file:
   "version": "1.0.0",
   "apiVersion": 1,
   "minAppVersion": "3.0.0",
-  "author": "your-github-handle",
-  "description": "Short description shown in the Marketplace.",
+  "author": {
+    "name": "Your Name",
+    "github": "your-github-handle"
+  },
+  "description": "Concise 1-line summary shown in Store cards.",
+  "tags": ["dark", "minimal"],
+  "previews": ["previews/1.png"],
+  "updatedAt": "2026-11-27",
   "entry": "colors.json"
 }
 ```
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `id` | Yes | Unique lowercase slug (`a-z`, `0-9`, `-`) |
+| `id` | Yes | Unique kebab-case slug (`a-z`, `0-9`, `-`) |
 | `name` | Yes | Display title |
-| `type` | Yes | One of `"palette"`, `"theme"`, `"snippet"`, `"widget"` |
-| `version` | Yes | SemVer string (e.g. `"1.0.0"`) |
+| `type` | Yes | `"palette"`, `"theme"`, `"snippet"`, or `"widget"` |
+| `version` | Yes | SemVer string (`"1.0.0"`) |
 | `apiVersion` | Yes | Must be `1` |
-| `minAppVersion` | Yes | Minimum compatible LastWave version |
-| `author` | Yes | Author handle or name |
-| `description` | Yes | One-line summary |
+| `minAppVersion` | No | Minimum compatible LastWave version |
+| `author` | Yes | `{ "name": string, "github": string }` |
+| `description` | Yes | Concise 1-line summary for Store grid cards |
+| `tags` | No | Array of lowercase filter tags |
+| `previews` | Recommended | `1` to `10` relative image paths (`16:10` aspect ratio recommended, max `10`). Legacy single `"preview"` strings are normalized automatically. |
+| `updatedAt` | No | ISO date `"YYYY-MM-DD"` |
 | `entry` | Yes | `colors.json` (palette), `theme.css` (theme), `snippet.css` (snippet), or `widget.js` (widget) |
 
 ---
@@ -42,33 +51,33 @@ Palettes (`colors.json`) and Themes (`theme.css`) override these stable CSS vari
 
 - **Surfaces & Backgrounds:**
   - `--lw-bg`: Main canvas background
-  - `--lw-bg-deep`: Deep shell/titlebar background
+  - `--lw-bg-deep`: Deep shell and titlebar background
   - `--lw-bg-base`: Alias for `--lw-bg`
   - `--lw-surface`: Card / container surface
-  - `--lw-surface-raised`: Elevated popover / menu surface
-  - `--lw-bg-elevated`: Alias for `--lw-surface-raised` (recommended fallback target)
+  - `--lw-surface-raised`: Elevated popover / dialog surface
+  - `--lw-bg-elevated`: Alias for `--lw-surface-raised`
   - `--lw-surface-overlay`: Hover / pill / badge overlay
-  - `--lw-panel-translucent`: Right-hand drawer surface
+  - `--lw-panel-translucent`: Right drawer surface
   - `--lw-dock-translucent`: Bottom player bar surface
-  - `--lw-rail-translucent`: Left sidebar surface
+  - `--lw-rail-translucent`: Left sidebar rail surface
 - **Borders & Dividers:**
   - `--lw-outline`: Standard 1px control border
-  - `--lw-outline-soft`: Subtle card border
+  - `--lw-outline-soft`: Subtle container border
   - `--lw-divider`: Hairline section divider
 - **Typography & Accents:**
-  - `--lw-text-primary`: Primary text
+  - `--lw-text-primary`: Primary foreground text
   - `--lw-text-secondary`: Secondary artist / metadata text
   - `--lw-text-tertiary`: Muted captions / timestamps
   - `--lw-accent`: Primary interactive accent
-  - `--lw-on-accent`: Contrast text on `--lw-accent`
-  - `--lw-focus-ring`: Keyboard focus outline
+  - `--lw-on-accent`: Contrast foreground text on `--lw-accent`
+  - `--lw-focus-ring`: Keyboard focus ring
   - `--lw-font-family`: Primary UI font stack
 - **State & Shadows:**
   - `--lw-wash-hover`, `--lw-wash-pressed`
   - `--lw-success`, `--lw-warn`, `--lw-danger`
   - `--lw-shadow-lift`, `--lw-shadow-artwork`, `--lw-shadow-panel`, `--lw-shadow-flyout`, `--lw-shadow-transport`
 
-When writing Themes or Snippets, use fallback chains for newer tokens so older palettes never break:
+Always use fallback chains so older themes or palettes never break when new UI tokens ship:
 
 ```css
 background: var(--lw-surface-raised, var(--lw-bg-elevated, #1e1e1e));
@@ -79,44 +88,70 @@ background: var(--lw-surface-raised, var(--lw-bg-elevated, #1e1e1e));
 ## 3. Semantic DOM Hooks (`data-lw` / `data-lw-slot`)
 
 - `data-lw="app-shell"` — Root window container
-- `data-lw="title-bar"` — Custom top titlebar & search bar
+- `data-lw="title-bar"` — Custom titlebar and search bar
 - `data-lw="sidebar"` — Left navigation rail
-- `data-lw="sidebar-item"` (`data-active="true|false"`) — Navigation row
-- `data-lw="main-stage"` — Scrollable page viewport
+- `data-lw="sidebar-item"` (`data-active="true|false"`) — Sidebar navigation item
+- `data-lw="main-stage"` — Main scrollable viewport
 - `data-lw="hero-header"` — Page hero header
-- `data-lw="shelf"` — Horizontal / grid shelf section
+- `data-lw="shelf"` — Content shelf section
 - `data-lw="track-table"` — Track table container
 - `data-lw="track-row"` (`data-active="true|false"`) — Individual track row
-- `data-lw="artwork"` — Cover art container
-- `data-lw="player-bar"` — Bottom playback dock
-- `data-lw="player-controls"` — Transport buttons block
-- `data-lw="player-seekbar"` — Playback seekbar
-- `data-lw="now-playing"` — Full Now Playing stage
-- `data-lw="lyrics-view"` / `data-lw="lyrics-line"` (`data-active="true|false"`) — Synced karaoke lyrics
-- `data-lw="queue-panel"` / `data-lw="equalizer-panel"` / `data-lw="canvas-panel"` — Right-hand panels
-- `data-lw="settings-page"` — Settings view
-- `data-lw-slot="widgets"` — Sandboxed widget mount slot
+- `data-lw="artwork"` — Artwork container
+- `data-lw="player-bar"` — Bottom player dock
+- `data-lw="player-controls"` — Transport buttons group
+- `data-lw="player-seekbar"` — Playback progress bar
+- `data-lw="now-playing"` — Now Playing view
+- `data-lw="lyrics-view"` / `data-lw="lyrics-line"` (`data-active="true|false"`) — Karaoke lyrics view
+- `data-lw="queue-panel"` / `data-lw="equalizer-panel"` / `data-lw="canvas-panel"` — Side drawers
+- `data-lw="settings-page"` — Settings screen
+- `data-lw="plugin-store-header"` / `data-lw="plugin-store-card"` / `data-lw="plugin-detail-view"` — Storefront views
+- `data-lw-slot="widgets"` — Mount slot for sandboxed widget iframes
 
 ---
 
 ## 4. Sandboxed Widget API (`window.LastWave`)
 
-Widgets execute inside an isolated `<iframe sandbox="allow-scripts">` (no `allow-same-origin`, no access to the main DOM or Tauri IPC). Playback updates arrive read-only over `postMessage` and populate `window.LastWave`:
+`widget.js` executes inside `<iframe sandbox="allow-scripts">` (without `allow-same-origin`). The parent DOM and Tauri IPC APIs are unreachable. Read-only playback state is pushed over `postMessage` and exposed via `window.LastWave`:
 
-```js
-const lw = window.LastWave;
+- `window.LastWave.currentTrack`: `{ id, title, artist, album, artworkUrl, accentColor, codec, bitDepth, sampleRateHz, durationSec } | null`
+- `window.LastWave.isPlaying`: `boolean`
+- `window.LastWave.positionMs`: `number`
+- `window.LastWave.durationMs`: `number`
+- `window.LastWave.on(event, fn)`: subscribes to `'trackChange'` or `'progress'` and returns an unsubscribe function.
+- `window.LastWave.off(event, fn)`: unsubscribes a listener.
 
-// Read-only properties:
-lw.currentTrack; // { id, title, artist, album, artworkUrl, accentColor, codec, bitDepth, sampleRateHz, durationSec } | null
-lw.isPlaying;    // boolean
-lw.positionMs;   // number
-lw.durationMs;   // number
+Mount your UI inside `#lw-widget-root`.
 
-// Subscriptions (returns an unsubscribe function):
-const offTrack = lw.on('trackChange', (snapshot) => {
-  console.log(snapshot.currentTrack?.title);
-});
-const offProgress = lw.on('progress', (snapshot) => {
-  console.log(snapshot.positionMs, snapshot.durationMs);
-});
+---
+
+## 5. Previews & Submitting Community Plugins (`source: "external"`)
+
+Community authors keep full ownership of their repository while linking a pinned commit into `registry.json`:
+
+1. Create a public GitHub repo containing `manifest.json`, your entry file (`colors.json`, `theme.css`, `snippet.css`, or `widget.js`), an optional `README.md`, and `1` to `10` screenshots in `previews/` (`16:10` aspect ratio recommended, e.g. `1280x800` or `800x500`).
+2. Copy the **40-character commit SHA** of the release commit you want indexed (never a mutable branch name like `main`).
+3. Fork `Clash-Projects/lastwave-plugins` and add an entry to `registry.json`:
+
+```json
+{
+  "id": "your-mod-slug",
+  "name": "Your Mod Title",
+  "type": "theme",
+  "source": "external",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": {
+    "name": "Your Name",
+    "github": "your-github-handle"
+  },
+  "description": "Concise 1-line summary for store grid cards.",
+  "tags": ["dark", "compact"],
+  "previews": ["previews/1.png", "previews/2.png"],
+  "updatedAt": "2026-11-27",
+  "repo": "your-github-handle/lastwave-your-mod",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "subpath": ""
+}
 ```
+
+4. Open a Pull Request. The `.github/workflows/validate-pr.yml` workflow verifies the schema, commit SHA, remote `manifest.json`, `apiVersion === 1`, and preview count automatically.

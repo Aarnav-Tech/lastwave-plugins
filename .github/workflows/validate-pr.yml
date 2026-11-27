@@ -2,6 +2,13 @@ name: Validate Plugins PR
 
 on:
   pull_request:
+    paths:
+      - 'registry.json'
+      - 'palettes/**'
+      - 'themes/**'
+      - 'snippets/**'
+      - 'widgets/**'
+      - '.github/workflows/validate-pr.yml'
   push:
     branches: [main]
 
@@ -11,51 +18,98 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate registry and manifests
+      - name: Validate dual-source registry and manifests
         run: |
           python3 - <<'EOF'
           import json
+          import re
+          import urllib.request
           from pathlib import Path
 
           root = Path(".")
           valid_types = {"palette", "theme", "snippet", "widget"}
+          valid_sources = {"official", "external"}
+          sha_re = re.compile(r"^[0-9a-f]{40}$")
+          slug_re = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+          date_re = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-          registry_path = root / "registry.json"
-          registry = json.loads(registry_path.read_text(encoding="utf-8"))
+          registry = json.loads((root / "registry.json").read_text(encoding="utf-8"))
           assert isinstance(registry.get("plugins"), list), "registry.json must contain a plugins array"
 
           seen_ids = set()
           for item in registry["plugins"]:
               pid = item.get("id")
               ptype = item.get("type")
-              rel_path = item.get("path")
-              entry = item.get("entry")
+              source = item.get("source")
+              author = item.get("author")
+              previews = item.get("previews")
+              tags = item.get("tags")
+              updated_at = item.get("updatedAt")
 
-              assert pid and pid not in seen_ids, f"Duplicate or missing id: {pid}"
+              assert pid and slug_re.match(pid), f"Invalid kebab-case id: {pid}"
+              assert pid not in seen_ids, f"Duplicate id: {pid}"
               seen_ids.add(pid)
               assert ptype in valid_types, f"Invalid type '{ptype}' for {pid}"
+              assert source in valid_sources, f"Invalid source '{source}' for {pid}"
               assert item.get("apiVersion") == 1, f"apiVersion must be 1 for {pid}"
-              assert rel_path and entry, f"Missing path or entry for {pid}"
+              assert isinstance(author, dict) and author.get("name") and author.get("github"), f"Invalid author object for {pid}"
+              assert isinstance(item.get("description"), str) and len(item["description"].strip()) > 0, f"Missing description for {pid}"
+              assert isinstance(tags, list), f"tags must be an array for {pid}"
+              assert isinstance(previews, list) and 1 <= len(previews) <= 10, f"previews must contain 1..10 items for {pid}"
+              assert updated_at and date_re.match(updated_at), f"Invalid updatedAt ISO date for {pid}"
 
-              folder = root / rel_path
-              assert folder.is_dir(), f"Missing plugin directory: {folder}"
+              if source == "official":
+                  rel_path = item.get("path")
+                  entry = item.get("entry")
+                  assert rel_path and entry, f"Missing path or entry for official plugin {pid}"
+                  folder = root / rel_path
+                  assert folder.is_dir(), f"Missing official plugin folder: {folder}"
 
-              manifest_file = folder / "manifest.json"
-              assert manifest_file.is_file(), f"Missing manifest.json in {folder}"
-              manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+                  manifest_file = folder / "manifest.json"
+                  assert manifest_file.is_file(), f"Missing manifest.json in {folder}"
+                  manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
 
-              for req in ("id", "name", "type", "version", "apiVersion", "minAppVersion", "author", "description", "entry"):
-                  assert req in manifest, f"Missing '{req}' in {manifest_file}"
+                  for req in ("id", "name", "type", "version", "apiVersion", "author", "description", "entry"):
+                      assert req in manifest, f"Missing '{req}' in {manifest_file}"
 
-              assert manifest["id"] == pid, f"Manifest id mismatch in {manifest_file}"
-              assert manifest["type"] == ptype, f"Manifest type mismatch in {manifest_file}"
-              assert manifest["apiVersion"] == 1, f"Manifest apiVersion must be 1 in {manifest_file}"
-              assert manifest["entry"] == entry, f"Manifest entry mismatch in {manifest_file}"
+                  assert manifest["id"] == pid, f"Manifest id mismatch in {manifest_file}"
+                  assert manifest["type"] == ptype, f"Manifest type mismatch in {manifest_file}"
+                  assert manifest["apiVersion"] == 1, f"Manifest apiVersion must be 1 in {manifest_file}"
+                  assert manifest["entry"] == entry, f"Manifest entry mismatch in {manifest_file}"
 
-              entry_file = folder / entry
-              assert entry_file.is_file(), f"Missing entry file: {entry_file}"
-              if entry.endswith(".json"):
-                  json.loads(entry_file.read_text(encoding="utf-8"))
+                  entry_file = folder / entry
+                  assert entry_file.is_file(), f"Missing entry file: {entry_file}"
+                  if entry.endswith(".json"):
+                      json.loads(entry_file.read_text(encoding="utf-8"))
 
-          print(f"Validated {len(seen_ids)} plugins successfully.")
+                  for prev in previews:
+                      prev_path = (folder / prev).resolve()
+                      assert folder.resolve() in prev_path.parents and prev_path.is_file(), f"Missing preview file {prev} in {folder}"
+
+              elif source == "external":
+                  repo = item.get("repo", "")
+                  commit = item.get("commit", "")
+                  subpath = str(item.get("subpath") or "").strip("/")
+                  assert "/" in repo, f"Invalid external repo '{repo}' for {pid}"
+                  assert sha_re.match(commit), f"External commit must be a 40-char lowercase hex SHA for {pid}"
+
+                  base_url = f"https://raw.githubusercontent.com/{repo}/{commit}"
+                  if subpath:
+                      base_url = f"{base_url}/{subpath}"
+                  manifest_url = f"{base_url}/manifest.json"
+
+                  req = urllib.request.Request(manifest_url, headers={"User-Agent": "LastWave-Registry-Validator"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      assert resp.status == 200, f"HTTP {resp.status} fetching {manifest_url}"
+                      manifest = json.loads(resp.read().decode("utf-8"))
+
+                  assert manifest.get("apiVersion") == 1, f"Remote manifest apiVersion must be 1 for {pid}"
+                  assert manifest.get("type") == ptype, f"Remote manifest type mismatch for {pid}"
+                  remote_previews = manifest.get("previews")
+                  if remote_previews is None and isinstance(manifest.get("preview"), str):
+                      remote_previews = [manifest["preview"]]
+                  if remote_previews is not None:
+                      assert isinstance(remote_previews, list) and len(remote_previews) <= 10, f"Remote previews > 10 for {pid}"
+
+          print(f"Validated {len(seen_ids)} dual-source plugins successfully.")
           EOF
