@@ -59,8 +59,6 @@
 
 [data-lw="sidebar-item"][data-active="true"] {
   background: linear-gradient(90deg, rgba(255, 92, 168, 0.24), rgba(255, 122, 89, 0.16));
-  border-color: rgba(255, 112, 184, 0.34);
-  box-shadow: 0 4px 18px rgba(255, 79, 163, 0.18);
 }
 
 [data-lw="player-bar"] {
