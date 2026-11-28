@@ -69,6 +69,11 @@ dialog,
   -webkit-backdrop-filter: none !important;
 }
 
+[data-lw="player-bar"] {
+  position: relative;
+  z-index: 20;
+}
+
 /* Burnished Espresso-Bronze Win98 Title Bar */
 [data-lw="title-bar"] {
   background: linear-gradient(90deg, #3c2212 0%, #7d4b24 100%) !important;

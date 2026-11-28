@@ -36,8 +36,8 @@ const win98Btn = (label, title, onClick, extraStyle = '') => {
   btn.setAttribute('aria-label', title);
   btn.style.cssText = [
     'height:24px',
-    'min-width:26px',
-    'padding:0 7px',
+    'min-width:25px',
+    'padding:0 6px',
     `background:${PALETTE.chassis}`,
     `color:${PALETTE.ink}`,
     'font:700 11px/1 Consolas,monospace',
@@ -47,6 +47,10 @@ const win98Btn = (label, title, onClick, extraStyle = '') => {
     `border-bottom:2px solid ${PALETTE.bevelDark}`,
     'cursor:pointer',
     'user-select:none',
+    'pointer-events:auto',
+    'position:relative',
+    'z-index:2',
+    'box-sizing:border-box',
     'display:inline-flex',
     'align-items:center',
     'justify-content:center',
@@ -69,21 +73,30 @@ const win98Btn = (label, title, onClick, extraStyle = '') => {
     btn.style.color = isLatched ? activeColor : PALETTE.ink;
     btn.style.background = isLatched ? activeBg : PALETTE.chassis;
   };
-  btn.onpointerdown = () => applyBevel(true);
+  btn.onpointerdown = (e) => {
+    if (e.button === 0) applyBevel(true);
+  };
   btn.onpointerup = () => applyBevel(isLatched);
   btn.onpointercancel = () => applyBevel(isLatched);
   btn.onpointerleave = () => applyBevel(isLatched);
   btn.onclick = (e) => {
     e.stopPropagation();
-    onClick(e);
+    try {
+      onClick(e);
+    } catch (err) {
+      console.error('[Retro Winamp 98] Button action error:', err);
+    }
   };
   return btn;
 };
 
-// Reusable Win98 draggable slider (pointer capture + smooth visual scrubbing)
+// Reusable Win98 draggable slider (generous 22px hit target + window pointer listeners)
 const createWin98Slider = ({ height = 12, fillCss = 'linear-gradient(90deg,#9a6422,#ffbf57)', onCommit, onScrub }) => {
+  const hit = document.createElement('div');
+  hit.style.cssText = 'position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;box-sizing:border-box;pointer-events:auto;flex:none;';
+
   const wrap = document.createElement('div');
-  wrap.style.cssText = `position:relative;height:${height}px;background:${PALETTE.lcdTrackBg};border-top:2px solid ${PALETTE.bevelDark};border-left:2px solid ${PALETTE.bevelDark};border-right:2px solid ${PALETTE.bevelLight};border-bottom:2px solid ${PALETTE.bevelLight};cursor:pointer;touch-action:none;user-select:none;box-sizing:border-box;`;
+  wrap.style.cssText = `position:relative;width:100%;height:${height}px;background:${PALETTE.lcdTrackBg};border-top:2px solid ${PALETTE.bevelDark};border-left:2px solid ${PALETTE.bevelDark};border-right:2px solid ${PALETTE.bevelLight};border-bottom:2px solid ${PALETTE.bevelLight};box-sizing:border-box;pointer-events:none;`;
 
   const fill = document.createElement('div');
   fill.style.cssText = `height:100%;width:0%;background:${fillCss};pointer-events:none;`;
@@ -92,6 +105,7 @@ const createWin98Slider = ({ height = 12, fillCss = 'linear-gradient(90deg,#9a64
   thumb.style.cssText = `position:absolute;top:-2px;width:10px;height:${height}px;left:0%;transform:translateX(-50%);background:${PALETTE.chassis};border-top:2px solid ${PALETTE.bevelLight};border-left:2px solid ${PALETTE.bevelLight};border-right:2px solid ${PALETTE.bevelDark};border-bottom:2px solid ${PALETTE.bevelDark};pointer-events:none;box-sizing:border-box;`;
 
   wrap.append(fill, thumb);
+  hit.appendChild(wrap);
 
   let dragging = false;
   let dragRatio = 0;
@@ -108,45 +122,84 @@ const createWin98Slider = ({ height = 12, fillCss = 'linear-gradient(90deg,#9a64
     thumb.style.left = `${pct}%`;
   };
 
-  wrap.onpointerdown = (e) => {
+  const cleanupWindowListeners = () => {
+    window.removeEventListener('pointermove', onWindowMove);
+    window.removeEventListener('pointerup', onWindowUp);
+    window.removeEventListener('pointercancel', onWindowCancel);
+  };
+
+  const onWindowMove = (e) => {
+    if (!dragging) return;
+    dragRatio = ratioFromEvent(e);
+    setRatio(dragRatio);
+    try {
+      onScrub?.(dragRatio, true);
+    } catch {
+      // Ignore scrub errors.
+    }
+  };
+
+  const onWindowUp = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    cleanupWindowListeners();
+    try {
+      if (hit.hasPointerCapture?.(e.pointerId)) {
+        hit.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Capture may already be released.
+    }
+    dragRatio = ratioFromEvent(e);
+    setRatio(dragRatio);
+    try {
+      onScrub?.(dragRatio, false);
+      onCommit?.(dragRatio);
+    } catch (err) {
+      console.error('[Retro Winamp 98] Slider commit error:', err);
+    }
+  };
+
+  const onWindowCancel = () => {
+    if (!dragging) return;
+    dragging = false;
+    cleanupWindowListeners();
+    try {
+      onScrub?.(dragRatio, false);
+    } catch {
+      // Ignore cancel errors.
+    }
+  };
+
+  hit.onpointerdown = (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    e.stopPropagation();
     dragging = true;
     dragRatio = ratioFromEvent(e);
     setRatio(dragRatio);
-    wrap.setPointerCapture?.(e.pointerId);
-    onScrub?.(dragRatio, true);
-  };
-
-  wrap.onpointermove = (e) => {
-    if (!dragging) return;
-    dragRatio = ratioFromEvent(e);
-    setRatio(dragRatio);
-    onScrub?.(dragRatio, true);
-  };
-
-  const finishDrag = (e) => {
-    if (!dragging) return;
-    dragging = false;
-    dragRatio = ratioFromEvent(e);
-    setRatio(dragRatio);
-    wrap.releasePointerCapture?.(e.pointerId);
-    onScrub?.(dragRatio, false);
-    onCommit?.(dragRatio);
-  };
-
-  wrap.onpointerup = finishDrag;
-  wrap.onpointercancel = () => {
-    dragging = false;
-    onScrub?.(dragRatio, false);
+    try {
+      hit.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Fallback window listeners handle pointer tracking.
+    }
+    window.addEventListener('pointermove', onWindowMove);
+    window.addEventListener('pointerup', onWindowUp);
+    window.addEventListener('pointercancel', onWindowCancel);
+    try {
+      onScrub?.(dragRatio, true);
+    } catch {
+      // Ignore scrub errors.
+    }
   };
 
   return {
-    el: wrap,
+    el: hit,
     setRatio: (r) => {
       if (!dragging) setRatio(r);
     },
     isDragging: () => dragging,
+    destroy: cleanupWindowListeners,
   };
 };
 
@@ -292,10 +345,10 @@ const unregBar = LastWave.ui.registerPlayerBar(
 
       // Center: Transport + Draggable Seekbar
       const center = document.createElement('div');
-      center.style.cssText = 'flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;';
+      center.style.cssText = 'flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;';
 
       const seekSlider = createWin98Slider({
-        height: 12,
+        height: 11,
         fillCss: 'linear-gradient(90deg,#9a5a18,#ffbf57)',
         onScrub: (ratio, active) => {
           const dur = LastWave.player.getDuration();
@@ -307,21 +360,29 @@ const unregBar = LastWave.ui.registerPlayerBar(
         onCommit: (ratio) => {
           const dur = LastWave.player.getDuration();
           if (dur > 0) LastWave.player.seek(ratio * dur);
+          refresh();
         },
       });
+      seekSlider.el.style.width = '100%';
 
       const btnRow = document.createElement('div');
       btnRow.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;';
-      const btnPrev = win98Btn('|<', 'Previous track', () => LastWave.player.previous());
+      const btnPrev = win98Btn('|<', 'Previous track', () => {
+        LastWave.player.previous();
+        refresh();
+      });
       const btnPlay = win98Btn('▶', 'Play', () => {
         LastWave.player.play();
         refresh();
       });
-      const btnPause = win98Btn('||', 'Pause', () => {
-        LastWave.player.pause();
+      const btnPause = win98Btn('||', 'Pause / Resume', () => {
+        LastWave.player.togglePlay();
         refresh();
       });
-      const btnNext = win98Btn('>|', 'Next track', () => LastWave.player.next());
+      const btnNext = win98Btn('>|', 'Next track', () => {
+        LastWave.player.next();
+        refresh();
+      });
       const btnShf = win98Btn('SHF', 'Toggle shuffle', () => {
         LastWave.player.toggleShuffle();
         refresh();
@@ -346,7 +407,9 @@ const unregBar = LastWave.ui.registerPlayerBar(
         LastWave.window.toggleRightPanel('output');
         refresh();
       });
-      const btnMini = win98Btn('MIN', 'Mini Player', () => LastWave.window.toggleMiniPlayer());
+      const btnMini = win98Btn('MIN', 'Mini Player', () => {
+        LastWave.window.toggleMiniPlayer();
+      });
       const btnNp = win98Btn(
         'CRT DECK',
         'Toggle Retro CRT Deck',
@@ -385,17 +448,20 @@ const unregBar = LastWave.ui.registerPlayerBar(
       volLabel.style.cssText = 'font-size:11px;font-weight:700;min-width:34px;text-align:right;';
 
       const volSlider = createWin98Slider({
-        height: 12,
+        height: 11,
         fillCss: 'linear-gradient(90deg,#3da854,#ffbf57)',
         onScrub: (ratio, active) => {
-          if (active) volLabel.textContent = `${Math.round(ratio * 100)}%`;
+          if (active) {
+            volLabel.textContent = `${Math.round(ratio * 100)}%`;
+            LastWave.player.setVolume(ratio);
+          }
         },
         onCommit: (ratio) => {
           LastWave.player.setVolume(ratio);
           refresh();
         },
       });
-      volSlider.el.style.width = '76px';
+      volSlider.el.style.width = '78px';
 
       const btnMute = win98Btn('MUTE', 'Toggle Mute', () => {
         LastWave.player.toggleMute();
@@ -471,6 +537,8 @@ const unregBar = LastWave.ui.registerPlayerBar(
       const timer = setInterval(refresh, 400);
       return () => {
         clearInterval(timer);
+        seekSlider.destroy();
+        volSlider.destroy();
         unsubSpec();
         unsubTrack();
         unsubPlay();
@@ -713,6 +781,7 @@ const mountDeck = (container) => {
   const id = setInterval(syncMeta, 400);
   return () => {
     clearInterval(id);
+    deckSeek.destroy();
     unsub();
     unsubTrack();
     unsubPlay();
@@ -720,9 +789,9 @@ const mountDeck = (container) => {
   };
 };
 
-// 3. Complete 69-Icon 16x16 Crisp Pixel-Art Icon Pack
+// Complete Pixel-Art 16x16 Icon Pack (xmlns included for SVG mask-image rendering)
 const px = (d) =>
-  `<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">${d}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">${d}</svg>`;
 
 const unregIcons = LastWave.ui.registerIconPack(
   {
@@ -730,13 +799,19 @@ const unregIcons = LastWave.ui.registerIconPack(
     search: px('<path d="M5 2h5v1h2v2h1v4h-1v2h-2v1H5v-1H3V9H2V5h1V3h2V2zm1 2v1H4v4h1v1h4V9h1V5H9V4H6zm5 8h2v1h1v2h-2v-1h-1v-2z"/>'),
     stats: px('<path d="M2 8h3v6H2V8zm4-6h3v12H6V2zm4 4h3v8h-3V6z"/>'),
     library: px('<path d="M2 2h3v12H2V2zm4 0h3v12H6V2zm4 1h4v11h-4V3z"/>'),
+    playlists: px('<path d="M2 3h8v2H2V3zm0 4h7v2H2V7zm0 4h5v2H2v-2zm8-7h4v8h-2V6h-2V4zm-1 6h3v3H9v-3z"/>'),
+    genres: px('<path d="M2 2h6l6 6-6 6-6-6V2zm3 3v2h2V5H5z"/>'),
+    history: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm3 3v4h4V7H9V5H7z"/>'),
+    mixes: px('<path d="M3 2h2v12H3V2zm4 3h2v9H7V5zm4-1h2v10h-2V4z"/>'),
     queue: px('<path d="M2 3h8v2H2V3zm0 4h6v2H2V7zm0 4h5v2H2v-2zm9-6h3v7h-2V7h-1V5zm-1 6h3v3h-3v-3z"/>'),
     addToQueue: px('<path d="M2 3h8v2H2V3zm0 4h7v2H2V7zm0 4h5v2H2v-2zm9-1h2V8h2v2h2v2h-2v2h-2v-2h-2v-2z"/>'),
+    list: px('<path d="M2 3h2v2H2V3zm4 0h8v2H6V3zM2 7h2v2H2V7zm4 0h8v2H6V7zm-4 4h2v2H2v-2zm4 0h8v2H6v-2z"/>'),
     podcast: px('<path d="M5 2h6v1h2v2h1v5h-2V5h-1V4H5v1H4v5H2V5h1V3h2V2zm2 5h2v7H7V7z"/>'),
     jam: px('<path d="M3 3h4v4H3V3zm6 1h4v4H9V4zM2 9h6v5H2V9zm7 1h5v4H9v-4z"/>'),
     store: px('<path d="M5 2h6v2h3v10H2V4h3V2zm1 2v1h4V4H6zM4 6v6h8V6H4z"/>'),
     settings: px('<path d="M6 1h4v2h2l1-1 2 2-1 1v2h2v4h-2v2l1 1-2 2-1-1h-2v2H6v-2H4l-1 1-2-2 1-1V9H0V7h2V5L1 4l2-2 1 1h2V1zm1 5v4h2V6H7z"/>'),
     plugin: px('<path d="M6 1h4v3h4v4h-2v2h2v4H2v-4h2V8H2V4h4V1z"/>'),
+    panelLeft: px('<path d="M2 3h12v10H2V3zm2 2v6h2V5H4zm4 0v6h4V5H8z"/>'),
     play: px('<path d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4V2z"/>'),
     pause: px('<path d="M3 2h4v12H3V2zm6 0h4v12H9V2z"/>'),
     prev: px('<path d="M2 2h2v12H2V2zm10 0h2v12h-2v-2h-2v-2H8V9H6V7h2V6h2V4h2V2z"/>'),
@@ -745,34 +820,51 @@ const unregIcons = LastWave.ui.registerIconPack(
     repeat: px('<path d="M3 3h9v2h2v4h-2V5H3V3zm1 6h9v2h-9v2H2V9h2zm7-7h2v2h-2V2zm-8 9h2v2H3v-2z"/>'),
     repeatOne: px('<path d="M3 3h9v2h2v4h-2V5H3V3zm1 6h9v2h-9v2H2V9h2zm3-2h2v3H7V7z"/>'),
     heart: px('<path d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v2h-2v2H9v2H7v-2H5v-2H3V8H2V4h1V3z"/>'),
+    star: px('<path d="M7 1h2v4h5v2h-3v2h1v5h-2v-2H6v2H4V9h1V7H2V5h5V1z"/>'),
     radio: px('<path d="M3 2h2v3h9v9H2V5h1V2zm1 5v5h8V7H4zm2 2h2v2H6V9z"/>'),
     lyrics: px('<path d="M2 3h7v2H2V3zm0 4h6v2H2V7zm0 4h5v2H2v-2zm8-7h4v2h-2v5h-2V4zm-1 6h3v3H9v-3z"/>'),
     eq: px('<path d="M3 2h2v4h2v2H5v6H3V8H1V6h2V2zm4 0h2v8h2v2H9v2H7v-2H5v-2h2V2zm4 0h2v2h2v2h-2v8h-2V6H9V4h2V2z"/>'),
     speaker: px('<path d="M4 1h8v14H4V1zm3 2v2h2V3H7zm0 5v4h2V8H7z"/>'),
     headphones: px('<path d="M4 2h8v2h2v8h-3V7h1V4H4v3h1v5H2V4h2V2z"/>'),
+    volume: px('<path d="M2 5h3l3-3h2v12H8l-3-3H2V5zm9 1h2v4h-2V6z"/>'),
     volumeHigh: px('<path d="M2 5h3l3-3h2v12H8l-3-3H2V5zm9 1h2v4h-2V6zm2-2h2v8h-2V4z"/>'),
     volumeLow: px('<path d="M2 5h3l3-3h2v12H8l-3-3H2V5zm9 1h2v4h-2V6z"/>'),
     volumeMute: px('<path d="M2 5h3l3-3h2v12H8l-3-3H2V5zm9 1h2v2h2v2h-2v2h-2v-2h-1V8h1V6z"/>'),
     activity: px('<path d="M1 8h3V5h2v6h2V3h2v10h2V6h2v2h1v2h-3v-2h-2v5H8V5H6v8H4V8H1z"/>'),
+    visualizer: px('<path d="M2 9h2v5H2V9zm3-4h2v9H5V5zm3-3h2v12H8V2zm3 5h2v7h-2V7z"/>'),
+    gauge: px('<path d="M4 3h8v2h2v7H2V5h2V3zm3 5h2l2-2v2H7z"/>'),
     music: px('<path d="M6 2h8v9h-2V4H8v8H4V9h2V2zm4 7h4v3h-4V9z"/>'),
+    video: px('<path d="M2 4h9v8H2V4zm9 2l3-2v8l-3-2V6z"/>'),
     album: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm3 4v4h2V6H7z"/>'),
     artist: px('<path d="M6 2h4v4H6V2zM3 8h10v6H3V8z"/>'),
+    contact: px('<path d="M6 2h4v4H6V2zM3 8h10v6H3V8z"/>'),
     arrowLeft: px('<path d="M7 2h2v2H7V2zM5 4h2v2H5V4zM3 6h11v4H3V6zm2 4h2v2H5v-2zm2 2h2v2H7v-2z"/>'),
     arrowRight: px('<path d="M7 2h2v2H7V2zm2 2h2v2H9V4zM2 6h11v4H2V6zm7 4h2v2H9v-2zm-2 2h2v2H7v-2z"/>'),
     chevronLeft: px('<path d="M9 2h2v2H9V2zM7 4h2v2H7V4zM5 6h2v4H5V6zm2 4h2v2H7v-2zm2 2h2v2H9v-2z"/>'),
     chevronRight: px('<path d="M5 2h2v2H5V2zm2 2h2v2H7V4zm2 2h2v4H9V6zM7 10h2v2H7v-2zm-2 2h2v2H5v-2z"/>'),
     chevronUp: px('<path d="M7 5h2v2H7V5zM5 7h6v2H5V7zM3 9h10v2H3V9z"/>'),
     chevronDown: px('<path d="M3 5h10v2H3V5zm2 2h6v2H5V7zm2 2h2v2H7V9z"/>'),
+    chromeMinimize: px('<path d="M3 10h10v2H3v-2z"/>'),
+    chromeMaximize: px('<path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>'),
+    chromeRestore: px('<path d="M5 2h9v9h-2V4H5V2zM2 5h9v9H2V5zm2 2v5h5V7H4z"/>'),
+    expand: px('<path d="M2 2h5v2H4v3H2V2zm7 0h5v5h-2V4H9V2zM2 9h2v3h3v2H2V9zm10 0h2v5H9v-2h3V9z"/>'),
     maximize: px('<path d="M2 2h5v2H4v3H2V2zm7 0h5v5h-2V4H9V2zM2 9h2v3h3v2H2V9zm10 0h2v5H9v-2h3V9z"/>'),
+    miniPlayer: px('<path d="M2 3h12v10H2V3zm2 2v6h8V5H4zm4 3h4v3H8V8z"/>'),
+    miniContract: px('<path d="M2 3h12v10H2V3zm2 2v6h8V5H4zm1 1h4v3H5V6z"/>'),
     minimize: px('<path d="M2 3h12v10H2V3zm2 2v6h8V5H4zm4 3h4v3H8V8z"/>'),
     close: px('<path d="M2 2h2v2h2v2h4V4h2V2h2v2h-2v2h-2v4h2v2h2v2h-2v-2h-2v-2H6v2H4v2H2v-2h2v-2h2V6H4V4H2V2z"/>'),
+    clear: px('<path d="M2 2h2v2h2v2h4V4h2V2h2v2h-2v2h-2v4h2v2h2v2h-2v-2h-2v-2H6v2H4v2H2v-2h2v-2h2V6H4V4H2V2z"/>'),
     more: px('<path d="M2 7h2v2H2V7zm5 0h2v2H7V7zm5 0h2v2h-2V7z"/>'),
     plus: px('<path d="M7 2h2v5h5v2H9v5H7V9H2V7h5V2z"/>'),
+    remove: px('<path d="M2 7h12v2H2V7z"/>'),
     check: px('<path d="M12 3h2v2h-2V3zm-2 2h2v2h-2V5zM8 7h2v2H8V7zM6 9h2v2H6V9zM4 11h2v2H4v-2zM2 9h2v2H2V9z"/>'),
     sort: px('<path d="M4 2h2v10h2v2H4V2zm6 0h2v12h-2V2zm-2 2h2v2H8V4zm4 6h2v2h-2v-2z"/>'),
     refresh: px('<path d="M4 2h8v2h2v3h-2V4H4v4H2V4h2V2zm0 8h2v2h8V8h2v4h-2v2H4v-2H2v-2h2z"/>'),
+    sync: px('<path d="M4 2h8v2h2v3h-2V4H4v4H2V4h2V2zm0 8h2v2h8V8h2v4h-2v2H4v-2H2v-2h2z"/>'),
+    reset: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V9h2v3h8V4H4v2h2v2H2V4h2V2z"/>'),
     download: px('<path d="M7 2h2v6h3v2h-2v2H6v-2H4V8h3V2zM2 12h12v2H2v-2z"/>'),
     upload: px('<path d="M7 2h2v2h2v2h2v2H9v4H7V8H3V6h2V4h2V2zM2 12h12v2H2v-2z"/>'),
+    edit: px('<path d="M10 2h4v4h-2v2h-2v2H8v2H6v2H2v-4h2V8h2V6h2V4h2V2z"/>'),
     trash: px('<path d="M5 2h6v2h3v2H2V4h3V2zm-1 4h8v8H4V6zm2 2v4h1V8H6zm3 0v4h1V8H9z"/>'),
     copy: px('<path d="M2 2h8v2H4v8H2V2zm4 4h8v8H6V6z"/>'),
     external: px('<path d="M9 2h5v5h-2V4H9V2zM2 4h5v2H4v6h6V9h2v5H2V4zm6 2h4v2H8V6z"/>'),
@@ -785,14 +877,21 @@ const unregIcons = LastWave.ui.registerIconPack(
     share: px('<path d="M10 2h4v4h-4V2zM2 6h4v4H2V6zm8 4h4v4h-4v-4zM6 7h4v2H6V7z"/>'),
     info: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm3 3v2h2V5H7zm0 3v4h2V8H7z"/>'),
     alert: px('<path d="M7 2h2v2h2v2h2v4h2v4H1v-4h2V6h2V4h2V2zm0 4v4h2V6H7zm0 5v2h2v-2H7z"/>'),
+    error: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm1 3v2h2v2H5v2h2v-2h2v2h2V9H9V7h2V5H9v2H7V5H5z"/>'),
+    blocked: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm2 3v2h4V5H6zm-1 4h6v2H5V9z"/>'),
+    bug: px('<path d="M6 2h4v2h2v2h2v2h-2v4H4V8H2V6h2V4h2V2zm0 4v4h4V6H6z"/>'),
+    lock: px('<path d="M5 2h6v4h2v8H3V6h2V2zm2 2v2h2V4H7z"/>'),
+    unlock: px('<path d="M5 2h6v2H7v2h6v8H3V6h2V2z"/>'),
     compass: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm5 3l-4 6 6-4-2-2z"/>'),
     globe: px('<path d="M4 2h8v2h2v8h-2v2H4v-2H2V4h2V2zm3 2v8h2V4H7zM4 7v2h8V7H4z"/>'),
     layers: px('<path d="M2 3h12v3H2V3zm0 4h12v3H2V7zm0 4h12v3H2v-3z"/>'),
     moon: px('<path d="M5 2h4v2H7v6h4v2H5v-2H3V4h2V2z"/>'),
     sun: px('<path d="M7 1h2v2H7V1zm0 12h2v2H7v-2zM1 7h2v2H1V7zm12 0h2v2h-2V7zM5 5h6v6H5V5z"/>'),
     palette: px('<path d="M4 2h8v2h2v6h-4v4H4v-2H2V4h2V2zm1 3v2h2V5H5zm4 0v2h2V5H9z"/>'),
+    brush: px('<path d="M10 2h4v4h-2v2H9v2H6v2H3v-3h2V7h2V4h3V2z"/>'),
     sparkles: px('<path d="M7 1h2v4h4v2H9v4H7V7H3V5h4V1zm4 9h2v2h2v2h-2v2h-2v-2H9v-2h2v-2z"/>'),
     wand: px('<path d="M10 2h4v4h-2v2h-2v2H8v2H6v2H2v-4h2V8h2V6h2V4h2V2z"/>'),
+    command: px('<path d="M2 3h12v10H2V3zm2 2v6h8V5H4zm1 1h2v2H5V6zm3 3h3v1H8V9z"/>'),
     terminal: px('<path d="M2 3h12v10H2V3zm2 2v6h8V5H4zm1 1h2v2H5V6zm3 3h3v1H8V9z"/>'),
   },
   pluginId
