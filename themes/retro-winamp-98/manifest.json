@@ -2,7 +2,7 @@
   "id": "retro-winamp-98",
   "name": "Retro Winamp 98",
   "type": "theme",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "apiVersion": 1,
   "minAppVersion": "2.6.0",
   "author": {
@@ -12,7 +12,7 @@
   "description": "Ultimate Win98 & Winamp 2.x overhaul: 3D beveled chrome, peak-hold CRT spectrum deck, custom player bar, and full 69-icon 16-bit pixel pack.",
   "tags": ["retro", "winamp", "win98", "crt", "visualizer", "custom-ui", "icon-pack"],
   "previews": [],
-  "swatch": ["#c0c0c0", "#000080", "#00ff66", "#008080"],
+  "swatch": ["#baaa94", "#573316", "#ffbf57", "#261d17"],
   "updatedAt": "2026-11-28",
   "entry": "theme.css",
   "script": "theme.js"
