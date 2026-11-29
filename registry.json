@@ -52,14 +52,14 @@
       "id": "lgbtq-pride",
       "name": "LGBTQ+ Theme",
       "type": "theme",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "apiVersion": 1,
       "minAppVersion": "2.6.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
       },
-      "description": "Pride rainbow strips, markers and a soft aurora over a deep dark base, with every text colour above WCAG AA contrast.",
+      "description": "Full pride rainbow across the whole app (title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows, buttons) with every text colour passing WCAG AA contrast.",
       "tags": ["pride", "lgbtq", "rainbow", "dark", "colorful", "accessible"],
       "previews": [],
       "swatch": ["#100e15", "#1f1b28", "#c39bff", "#ffe14d"],
