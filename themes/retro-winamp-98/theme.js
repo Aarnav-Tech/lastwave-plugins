@@ -1,16 +1,140 @@
-// Retro Winamp 98 v3.0 — Espresso Bronze Edition (apiVersion: 1)
+// Retro Winamp 98 v3.1 — Espresso Bronze Edition (apiVersion: 1)
 // Runs as `new Function('LastWave', 'pluginId', code)`; the returned function is the cleanup.
 //
 // Scope (everything here is wired to a real LastWave API call):
 //  - Custom player bar: LCD clock/status/spectrum, transport, seek, volume, panel toggles.
-//  - "Retro Deck" page (/app/retro-deck): big analyzer, full playlist, transport.
+//  - "Retro Deck" page (/app/retro-deck): big analyzer, playlist, transport, OPTIONS window.
 //  - The native Now Playing view is NOT overridden, so synced lyrics keep working;
 //    theme.css restyles it instead.
 //  - 16px pixel icon pack.
+//  - Options (saved per install): skin, visualizer style/bars/peaks/falloff/fps, CRT scanlines,
+//    glow, font, which player-bar buttons show, deck artwork/playlist.
 
 const DECK_ROUTE = '/app/retro-deck';
 const LYRICS_ROUTE = '/now-playing';
 const store = LastWave.storage(pluginId);
+
+// ---------- settings ----------
+
+const SKINS = [
+  { value: 'espresso', label: 'ESPRESSO' },
+  { value: 'classic', label: 'CLASSIC 98' },
+  { value: 'emerald', label: 'EMERALD' },
+  { value: 'amber', label: 'AMBER CRT' },
+  { value: 'midnight', label: 'MIDNIGHT' },
+];
+const VIS_MODES = ['SPECTRUM', 'SCOPE', 'VU'];
+const BAR_BUTTONS = [
+  { key: 'stop', label: 'STOP' },
+  { key: 'shuffle', label: 'SHUFFLE' },
+  { key: 'repeat', label: 'REPEAT' },
+  { key: 'like', label: 'LIKE' },
+  { key: 'lyrics', label: 'LYRICS' },
+  { key: 'deck', label: 'DECK' },
+  { key: 'eq', label: 'EQ' },
+  { key: 'queue', label: 'QUEUE' },
+  { key: 'output', label: 'OUTPUT' },
+  { key: 'mini', label: 'MINI' },
+];
+
+const DEFAULTS = Object.freeze({
+  skin: 'espresso',
+  visMode: 0,
+  visBars: 32,
+  visPeaks: true,
+  visFalloff: 'normal',
+  visFps: 60,
+  scanlines: true,
+  glow: true,
+  font: 'mono',
+  remaining: false,
+  barVis: true,
+  barButtons: Object.freeze(Object.fromEntries(BAR_BUTTONS.map((b) => [b.key, true]))),
+  deckArt: true,
+  deckPlaylist: true,
+});
+
+const oneOf = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+
+// Never trust stored data: unknown keys are dropped, bad values fall back to defaults.
+const sanitize = (raw) => {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const buttons = {};
+  for (const b of BAR_BUTTONS) {
+    const v = r.barButtons && typeof r.barButtons === 'object' ? r.barButtons[b.key] : undefined;
+    buttons[b.key] = typeof v === 'boolean' ? v : DEFAULTS.barButtons[b.key];
+  }
+  const bool = (k) => (typeof r[k] === 'boolean' ? r[k] : DEFAULTS[k]);
+  return {
+    skin: oneOf(r.skin, SKINS.map((s) => s.value), DEFAULTS.skin),
+    visMode: oneOf(Number(r.visMode), [0, 1, 2], DEFAULTS.visMode),
+    visBars: oneOf(Number(r.visBars), [16, 24, 32, 48, 64], DEFAULTS.visBars),
+    visPeaks: bool('visPeaks'),
+    visFalloff: oneOf(r.visFalloff, ['slow', 'normal', 'fast'], DEFAULTS.visFalloff),
+    visFps: oneOf(Number(r.visFps), [30, 60], DEFAULTS.visFps),
+    scanlines: bool('scanlines'),
+    glow: bool('glow'),
+    font: oneOf(r.font, ['mono', 'system'], DEFAULTS.font),
+    remaining: bool('remaining'),
+    barVis: bool('barVis'),
+    barButtons: buttons,
+    deckArt: bool('deckArt'),
+    deckPlaylist: bool('deckPlaylist'),
+  };
+};
+
+const settings = (() => {
+  let saved = store.get('settings', null);
+  if (!saved) {
+    // Carry over choices from v3.0 (separate keys).
+    saved = {
+      visMode: store.get('visMode', DEFAULTS.visMode),
+      remaining: Boolean(store.get('showRemaining', DEFAULTS.remaining)),
+    };
+  }
+  let current = sanitize(saved);
+  const listeners = new Set();
+  const commit = (next) => {
+    current = next;
+    store.set('settings', next);
+    for (const fn of listeners) {
+      try {
+        fn(next);
+      } catch (err) {
+        console.error('[Retro Winamp 98] settings listener', err);
+      }
+    }
+  };
+  return {
+    get: () => current,
+    set: (patch) =>
+      commit(
+        sanitize({
+          ...current,
+          ...patch,
+          barButtons: { ...current.barButtons, ...(patch.barButtons || {}) },
+        })
+      ),
+    reset: () => commit(sanitize(DEFAULTS)),
+    onChange: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+})();
+
+// Skin / CRT / font live on <html> so theme.css can switch whole palettes with attribute selectors.
+const ROOT_ATTRS = ['rwSkin', 'rwScanlines', 'rwGlow', 'rwFont'];
+const applyRoot = (s) => {
+  const d = document.documentElement.dataset;
+  d.rwSkin = s.skin;
+  d.rwScanlines = s.scanlines ? 'on' : 'off';
+  d.rwGlow = s.glow ? 'on' : 'off';
+  d.rwFont = s.font;
+};
+const clearRoot = () => {
+  for (const k of ROOT_ATTRS) delete document.documentElement.dataset[k];
+};
 
 // ---------- helpers ----------
 
@@ -174,17 +298,42 @@ const slider = ({ label, cls = '', onScrub, onCommit, step = 0.02 }) => {
   };
 };
 
+
 // ---------- visualizer ----------
 
+const FALLOFF = { slow: 0.008, normal: 0.018, fast: 0.035 };
+
+// Colours come from the active skin's CSS variables so every skin gets a matching analyzer.
+const readVisPalette = () => {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+  return {
+    bg: v('--rw-vis-bg', '#0c0805'),
+    grid: v('--rw-vis-grid', 'rgba(255,191,87,0.06)'),
+    low: v('--rw-vis-low', '#58d86b'),
+    mid: v('--rw-vis-mid', '#ffbf57'),
+    high: v('--rw-vis-high', '#ff4d2e'),
+    peak: v('--rw-vis-peak', '#fff1d6'),
+    dim: v('--rw-vis-dim', '#1d140d'),
+    text: v('--rw-vis-text', '#9f7644'),
+    line: v('--rw-vis-line', '#ffbf57'),
+  };
+};
+
 // Canvas sized to its CSS box × devicePixelRatio so bars stay crisp on scaled displays.
-const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
+// `maxBars` caps the user's bar count for small canvases (the player bar).
+const visualizer = (canvas, { maxBars = 64 } = {}) => {
   const ctx = canvas.getContext('2d');
   let bins = [];
   let lastFrameAt = 0;
-  const peaks = new Array(64).fill(0);
+  let lastDrawAt = 0;
+  const peaks = new Array(128).fill(0);
   let w = 0;
   let h = 0;
   let raf = 0;
+  let visible = true;
+  let palette = readVisPalette();
+  let opts = settings.get();
 
   const resize = () => {
     const dpr = window.devicePixelRatio || 1;
@@ -195,21 +344,18 @@ const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
       canvas.width = nw;
       canvas.height = nh;
     }
-    w = nw;
-    h = nh;
+    w = r.width > 0 ? nw : 0;
+    h = r.height > 0 ? nh : 0;
   };
-  const ro = new ResizeObserver(() => {
-    resize();
-    draw();
-  });
-  ro.observe(canvas);
 
   const cell = () => Math.max(2, Math.round((window.devicePixelRatio || 1) * 2));
+  const fall = () => FALLOFF[opts.visFalloff] || FALLOFF.normal;
 
   const drawGrid = () => {
-    ctx.fillStyle = '#0c0805';
+    ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,191,87,0.06)';
+    if (!opts.scanlines) return;
+    ctx.fillStyle = palette.grid;
     const c = cell();
     for (let y = c * 2; y < h; y += c * 3) ctx.fillRect(0, y, w, 1);
   };
@@ -222,27 +368,28 @@ const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
     const b = Math.min(bins.length - 1, Math.max(a + 1, Math.floor(Math.pow((i + 1) / count, 1.35) * bins.length)));
     let m = 0;
     for (let k = a; k <= b && k < bins.length; k++) m = Math.max(m, bins[k] || 0);
-    return Math.min(1, Math.max(0, m));
+    return Math.min(1, Math.max(0, Number.isFinite(m) ? m : 0));
   };
 
-  const drawSpectrum = (count) => {
+  const drawSpectrum = () => {
+    const count = Math.max(4, Math.min(maxBars, opts.visBars));
     const c = cell();
     const gap = c;
     const barW = Math.max(c, Math.floor((w - gap * (count + 1)) / count));
     const usable = h - c * 2;
+    const step = c * 1.5;
     for (let i = 0; i < count; i++) {
       const v = sample(i, count);
-      peaks[i] = Math.max(v, (peaks[i] || 0) - 0.018);
+      peaks[i] = Math.max(v, (peaks[i] || 0) - fall());
       const x = gap + i * (barW + gap);
-      const segs = Math.floor((v * usable) / (c * 1.5));
+      const segs = Math.floor((v * usable) / step);
       for (let s = 0; s < segs; s++) {
-        const y = h - c - (s + 1) * c * 1.5;
-        const r = (s * c * 1.5) / usable;
-        ctx.fillStyle = r > 0.78 ? '#ff4d2e' : r > 0.45 ? '#ffbf57' : '#58d86b';
-        ctx.fillRect(x, y, barW, c);
+        const r = (s * step) / usable;
+        ctx.fillStyle = r > 0.78 ? palette.high : r > 0.45 ? palette.mid : palette.low;
+        ctx.fillRect(x, h - c - (s + 1) * step, barW, c);
       }
-      if (peaks[i] > 0.01) {
-        ctx.fillStyle = '#fff1d6';
+      if (opts.visPeaks && peaks[i] > 0.01) {
+        ctx.fillStyle = palette.peak;
         ctx.fillRect(x, Math.round(h - c - peaks[i] * usable) - c, barW, c);
       }
     }
@@ -250,14 +397,14 @@ const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
 
   const drawScope = () => {
     const c = cell();
-    ctx.strokeStyle = 'rgba(255,191,87,0.16)';
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, h / 2);
     ctx.lineTo(w, h / 2);
     ctx.stroke();
     const n = Math.max(2, bins.length || 32);
-    ctx.strokeStyle = '#ffbf57';
+    ctx.strokeStyle = palette.line;
     ctx.lineWidth = c;
     ctx.lineJoin = 'bevel';
     ctx.beginPath();
@@ -281,65 +428,94 @@ const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
       return to > from ? Math.min(1, (s / (to - from)) * 1.8) : 0;
     };
     const levels = [avg(0, half), avg(half, bins.length)];
-    const rowH = Math.floor((h - c * 6) / 2);
+    const rowH = Math.max(2, Math.floor((h - c * 6) / 2));
     const segW = c * 3;
-    const total = Math.floor((w - c * 8) / segW);
+    const total = Math.max(1, Math.floor((w - c * 8) / segW));
     levels.forEach((lv, row) => {
-      peaks[row] = Math.max(lv, (peaks[row] || 0) - 0.012);
+      peaks[row] = Math.max(lv, (peaks[row] || 0) - fall() * 0.7);
       const y = c * 2 + row * (rowH + c * 2);
-      ctx.fillStyle = '#9f7644';
+      ctx.fillStyle = palette.text;
       ctx.font = `${Math.max(9, rowH * 0.5)}px Consolas, monospace`;
       ctx.textBaseline = 'middle';
       ctx.fillText(row ? 'R' : 'L', c, y + rowH / 2);
       const lit = Math.round(lv * total);
-      const peakSeg = Math.round(peaks[row] * total);
+      const peakSeg = opts.visPeaks ? Math.round(peaks[row] * total) : -1;
       for (let s = 0; s < total; s++) {
         const r = s / total;
         const on = s < lit || s === peakSeg;
-        ctx.fillStyle = on ? (r > 0.82 ? '#ff4d2e' : r > 0.6 ? '#ffbf57' : '#58d86b') : '#1d140d';
+        ctx.fillStyle = on ? (r > 0.82 ? palette.high : r > 0.6 ? palette.mid : palette.low) : palette.dim;
         ctx.fillRect(c * 6 + s * segW, y, segW - c, rowH);
       }
     });
   };
 
   const draw = () => {
-    if (!ctx || !w || !h) return;
-    drawGrid();
-    const m = mode();
-    if (m === 1) drawScope();
-    else if (m === 2) drawVu();
-    else drawSpectrum(bars);
-    if (performance.now() - lastFrameAt > 1500) {
-      // No frames: paused, Performance Mode on, or audio engine not producing FFT data.
-      ctx.fillStyle = 'rgba(255,191,87,0.55)';
-      ctx.font = `${Math.max(9, Math.round(h * 0.16))}px Consolas, monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(LastWave.player.isPlaying() ? 'NO SIGNAL' : 'IDLE', w / 2, h / 2);
-      ctx.textAlign = 'start';
+    if (!ctx || !w || !h || !visible) return;
+    try {
+      drawGrid();
+      if (opts.visMode === 1) drawScope();
+      else if (opts.visMode === 2) drawVu();
+      else drawSpectrum();
+      if (performance.now() - lastFrameAt > 1500) {
+        // No frames: paused, Performance Mode on, or the audio engine has no FFT for this stream.
+        ctx.fillStyle = palette.text;
+        ctx.font = `${Math.max(9, Math.round(h * 0.16))}px Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(LastWave.player.isPlaying() ? 'NO SIGNAL' : 'IDLE', w / 2, h / 2);
+        ctx.textAlign = 'start';
+      }
+    } catch (err) {
+      console.error('[Retro Winamp 98] visualizer draw', err);
     }
   };
 
   const schedule = () => {
-    if (!raf) {
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        draw();
-      });
-    }
+    if (raf || !visible) return;
+    raf = requestAnimationFrame((now) => {
+      raf = 0;
+      // FPS cap: skip this frame if we drew too recently.
+      if (now - lastDrawAt < 1000 / opts.visFps - 2) {
+        schedule();
+        return;
+      }
+      lastDrawAt = now;
+      draw();
+    });
   };
 
+  const ro = new ResizeObserver(() => {
+    resize();
+    draw();
+  });
+  ro.observe(canvas);
+
+  // Don't burn CPU drawing a canvas nobody can see (scrolled off, hidden by an option).
+  const io = new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+    if (visible) schedule();
+  });
+  io.observe(canvas);
+
+  const offSettings = settings.onChange((s) => {
+    opts = s;
+    palette = readVisPalette();
+    schedule();
+  });
+
   const unsub = LastWave.player.onSpectrum((frame) => {
-    bins = Array.isArray(frame?.bins) ? frame.bins : [];
+    const next = frame && Array.isArray(frame.bins) ? frame.bins : null;
+    if (!next) return;
+    bins = next;
     lastFrameAt = performance.now();
     schedule();
   });
 
   // Let peaks fall and show IDLE/NO SIGNAL when frames stop arriving.
   const idle = setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || !visible) return;
     if (performance.now() - lastFrameAt > 120) {
-      bins = bins.map((v) => v * 0.7);
+      bins = bins.map((x) => x * 0.7);
       schedule();
     }
   }, 120);
@@ -350,8 +526,10 @@ const visualizer = (canvas, { bars = 20, mode = () => 0 } = {}) => {
     redraw: schedule,
     destroy: () => {
       ro.disconnect();
+      io.disconnect();
       clearInterval(idle);
       if (raf) cancelAnimationFrame(raf);
+      offSettings();
       unsub();
     },
   };
@@ -370,19 +548,12 @@ const onPlayerEvents = (fn) => {
   return () => offs.forEach((off) => off());
 };
 
-const VIS_MODES = ['SPECTRUM', 'SCOPE', 'VU'];
-let visMode = Number(store.get('visMode', 0)) || 0;
-const cycleVis = () => {
-  visMode = (visMode + 1) % VIS_MODES.length;
-  store.set('visMode', visMode);
-  return visMode;
-};
+const cycleVis = () => settings.set({ visMode: (settings.get().visMode + 1) % VIS_MODES.length });
 
 // ---------- 1. Player bar ----------
 
 const mountBar = (container) => {
   const root = el('div', 'rw-bar rw-raised');
-  let showRemaining = Boolean(store.get('showRemaining', false));
   let scrubPos = null;
 
   // LCD
@@ -393,19 +564,12 @@ const mountBar = (container) => {
   const status = el('span', 'rw-status', 'STOP');
   const time = el('span', 'rw-time', '00:00');
   clock.append(status, time);
-  clock.addEventListener('click', () => {
-    showRemaining = !showRemaining;
-    store.set('showRemaining', showRemaining);
-    refresh();
-  });
+  clock.addEventListener('click', () => settings.set({ remaining: !settings.get().remaining }));
 
   const canvas = el('canvas', 'rw-vis rw-bar-vis');
   canvas.title = 'Click to change visualizer';
-  const vis = visualizer(canvas, { bars: 18, mode: () => visMode });
-  canvas.addEventListener('click', () => {
-    cycleVis();
-    vis.redraw();
-  });
+  const vis = visualizer(canvas, { maxBars: 24 });
+  canvas.addEventListener('click', cycleVis);
 
   const meta = el('div', 'rw-meta');
   const title = el('div', 'rw-title');
@@ -427,12 +591,24 @@ const mountBar = (container) => {
   const bRep = btn('REP', 'Repeat (off / all / one)', () => LastWave.player.cycleRepeat(), 'rw-opt');
   const bLike = btn('', 'Like', () => LastWave.library.toggleLike(), 'rw-ico rw-like rw-opt', 'heart');
   const bLyr = btn('LYR', 'Lyrics / Now Playing', () => toggleRoute(LYRICS_ROUTE), 'rw-opt');
-  const bDeck = btn('DECK', 'Retro Deck', () => toggleRoute(DECK_ROUTE), 'rw-opt rw-wide');
+  const bDeck = btn('DECK', 'Retro Deck & options', () => toggleRoute(DECK_ROUTE), 'rw-opt rw-wide');
   const bEq = btn('EQ', 'Equalizer', () => LastWave.window.toggleRightPanel('eq'), 'rw-opt rw-wide');
   const bPl = btn('PL', 'Queue', () => LastWave.window.toggleRightPanel('queue'), 'rw-opt rw-wide');
   const bOut = btn('OUT', 'Audio output', () => LastWave.window.toggleRightPanel('output'), 'rw-opt rw-xwide');
-  const bMini = btn('MINI', 'Mini player', () => LastWave.window.toggleMiniPlayer(), 'rw-opt rw-xwide');
+  const bMini = btn('MINI', 'Mini player', () => LastWave.window.toggleMiniPlayer?.(), 'rw-opt rw-xwide');
   row.append(bPrev, bPlay, bStop, bNext, bShf, bRep, bLike, bLyr, bDeck, bEq, bPl, bOut, bMini);
+  const optional = {
+    stop: bStop,
+    shuffle: bShf,
+    repeat: bRep,
+    like: bLike,
+    lyrics: bLyr,
+    deck: bDeck,
+    eq: bEq,
+    queue: bPl,
+    output: bOut,
+    mini: bMini,
+  };
 
   const seek = slider({
     label: 'Seek',
@@ -478,8 +654,14 @@ const mountBar = (container) => {
   root.append(lcd, center, right);
   container.append(root);
 
+  const applyLayout = (s) => {
+    for (const [key, node] of Object.entries(optional)) node.hidden = !s.barButtons[key];
+    canvas.hidden = !s.barVis;
+  };
+
   const refresh = safe(() => {
     const p = LastWave.player;
+    const s = settings.get();
     const t = p.getCurrentTrack();
     const dur = p.getDuration();
     const pos = scrubPos ?? p.getPosition();
@@ -488,12 +670,12 @@ const mountBar = (container) => {
 
     root.dataset.state = buffering ? 'load' : playing ? 'play' : t ? 'pause' : 'stop';
     setText(status, buffering ? 'LOAD' : playing ? 'PLAY' : t ? 'PAUSE' : 'STOP');
-    setText(time, showRemaining && dur > 0 ? fmt(-(dur - pos)) : fmt(pos));
+    setText(time, s.remaining && dur > 0 ? fmt(-(dur - pos)) : fmt(pos));
     setText(title, t ? t.title : 'LASTWAVE 98 · NO TRACK');
     setText(artist, t ? [t.artist, t.album].filter(Boolean).join(' — ') : 'Pick something to play');
-    const s = trackSpec(t);
-    setText(spec, s);
-    spec.hidden = !s;
+    const sp = trackSpec(t);
+    setText(spec, sp);
+    spec.hidden = !sp;
     seek.set(dur > 0 ? pos / dur : 0);
     seek.el.setAttribute('aria-valuetext', `${fmt(pos)} of ${fmt(dur)}`);
 
@@ -520,12 +702,18 @@ const mountBar = (container) => {
     bMute.setOn(muted);
   });
 
+  applyLayout(settings.get());
+  const offSettings = settings.onChange((s) => {
+    applyLayout(s);
+    refresh();
+  });
   const offEvents = onPlayerEvents(refresh);
   const offTick = ticker(refresh);
   refresh();
   return () => {
     offTick();
     offEvents();
+    offSettings();
     seek.destroy();
     vol.destroy();
     vis.destroy();
@@ -535,20 +723,159 @@ const mountBar = (container) => {
 
 // ---------- 2. Retro Deck page ----------
 
+const PLAYLIST_WINDOW = 300; // rows rendered at once; huge queues stay fast
+
+// Win98-style checkbox row bound to a settings getter/setter.
+const checkRow = (label, get, set) => {
+  const b = el('button', 'rw-check', label);
+  b.type = 'button';
+  b.setAttribute('role', 'checkbox');
+  b.addEventListener('click', () => set(!get()));
+  const sync = () => b.setAttribute('aria-checked', get() ? 'true' : 'false');
+  sync();
+  return { el: b, sync };
+};
+
+// Labelled group of toggle buttons (one active) bound to a setting.
+const choiceRow = (label, options, get, set) => {
+  const row = el('div', 'rw-opt-row');
+  row.append(el('span', 'rw-opt-label', label));
+  const group = el('div', 'rw-opt-group');
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-label', label);
+  const buttons = options.map((o) => {
+    const b = btn(o.label, `${label}: ${o.label}`, () => set(o.value), 'rw-small');
+    b.setAttribute('role', 'radio');
+    group.append(b);
+    return { b, value: o.value };
+  });
+  row.append(group);
+  const sync = () => {
+    const cur = get();
+    for (const { b, value } of buttons) {
+      b.setOn(value === cur);
+      b.setAttribute('aria-checked', value === cur ? 'true' : 'false');
+    }
+  };
+  sync();
+  return { el: row, sync };
+};
+
+const buildOptions = () => {
+  const panel = el('section', 'rw-options rw-sunken');
+  panel.setAttribute('aria-label', 'Retro Deck options');
+  const s = () => settings.get();
+  const rows = [];
+  const add = (parent, r) => {
+    rows.push(r);
+    parent.append(r.el);
+    return r;
+  };
+  const group = (title) => {
+    const g = el('fieldset', 'rw-opt-fieldset');
+    g.append(el('legend', 'rw-opt-legend', title));
+    panel.append(g);
+    return g;
+  };
+
+  const look = group('LOOK');
+  add(look, choiceRow('SKIN', SKINS, () => s().skin, (v) => settings.set({ skin: v })));
+  add(
+    look,
+    choiceRow(
+      'FONT',
+      [
+        { value: 'mono', label: 'CONSOLAS' },
+        { value: 'system', label: 'SYSTEM' },
+      ],
+      () => s().font,
+      (v) => settings.set({ font: v })
+    )
+  );
+  const lookChecks = el('div', 'rw-opt-checks');
+  look.append(lookChecks);
+  add(lookChecks, checkRow('CRT SCANLINES', () => s().scanlines, (v) => settings.set({ scanlines: v })));
+  add(lookChecks, checkRow('PHOSPHOR GLOW', () => s().glow, (v) => settings.set({ glow: v })));
+  add(lookChecks, checkRow('REMAINING TIME', () => s().remaining, (v) => settings.set({ remaining: v })));
+
+  const vis = group('VISUALIZER');
+  add(vis, choiceRow('STYLE', VIS_MODES.map((label, value) => ({ value, label })), () => s().visMode, (v) => settings.set({ visMode: v })));
+  add(vis, choiceRow('BARS', [16, 24, 32, 48, 64].map((n) => ({ value: n, label: String(n) })), () => s().visBars, (v) => settings.set({ visBars: v })));
+  add(
+    vis,
+    choiceRow(
+      'FALL',
+      [
+        { value: 'slow', label: 'SLOW' },
+        { value: 'normal', label: 'NORMAL' },
+        { value: 'fast', label: 'FAST' },
+      ],
+      () => s().visFalloff,
+      (v) => settings.set({ visFalloff: v })
+    )
+  );
+  add(
+    vis,
+    choiceRow(
+      'FPS',
+      [
+        { value: 30, label: '30' },
+        { value: 60, label: '60' },
+      ],
+      () => s().visFps,
+      (v) => settings.set({ visFps: v })
+    )
+  );
+  const visChecks = el('div', 'rw-opt-checks');
+  vis.append(visChecks);
+  add(visChecks, checkRow('PEAK CAPS', () => s().visPeaks, (v) => settings.set({ visPeaks: v })));
+
+  const bar = group('PLAYER BAR');
+  const barChecks = el('div', 'rw-opt-checks');
+  bar.append(barChecks);
+  add(barChecks, checkRow('VISUALIZER', () => s().barVis, (v) => settings.set({ barVis: v })));
+  for (const b of BAR_BUTTONS) {
+    add(
+      barChecks,
+      checkRow(b.label, () => s().barButtons[b.key], (v) => settings.set({ barButtons: { [b.key]: v } }))
+    );
+  }
+
+  const deck = group('DECK');
+  const deckChecks = el('div', 'rw-opt-checks');
+  deck.append(deckChecks);
+  add(deckChecks, checkRow('ARTWORK', () => s().deckArt, (v) => settings.set({ deckArt: v })));
+  add(deckChecks, checkRow('PLAYLIST', () => s().deckPlaylist, (v) => settings.set({ deckPlaylist: v })));
+
+  const footer = el('div', 'rw-opt-footer');
+  footer.append(btn('RESET TO DEFAULTS', 'Reset all Retro options', () => settings.reset(), 'rw-small'));
+  panel.append(footer);
+
+  return { el: panel, sync: () => rows.forEach((r) => r.sync()) };
+};
+
 const mountDeck = (container) => {
   const desk = el('div', 'rw-desk');
   const win = el('section', 'rw-window rw-raised');
   win.setAttribute('aria-label', 'Retro Deck');
 
+  const options = buildOptions();
+  options.el.hidden = true;
+
   const titleBar = el('header', 'rw-titlebar');
   const titleText = el('span', 'rw-titlebar-text', 'LASTWAVE 98 — STUDIO DECK');
   const actions = el('div', 'rw-titlebar-actions');
+  const tOpt = btn('OPT', 'Theme options', () => {
+    options.el.hidden = !options.el.hidden;
+    tOpt.setOn(!options.el.hidden);
+    if (!options.el.hidden) options.el.scrollIntoView?.({ block: 'nearest' });
+  }, 'rw-small');
   const tLyr = btn('LYRICS', 'Lyrics / Now Playing', () => LastWave.nav.navigate(LYRICS_ROUTE), 'rw-small');
   const tEq = btn('EQ', 'Equalizer', () => LastWave.window.toggleRightPanel('eq'), 'rw-small');
   const tPl = btn('PL', 'Queue', () => LastWave.window.toggleRightPanel('queue'), 'rw-small');
   const tOut = btn('OUT', 'Audio output', () => LastWave.window.toggleRightPanel('output'), 'rw-small');
   const tClose = btn('', 'Close deck', () => LastWave.nav.back(), 'rw-small rw-close', 'close');
-  actions.append(tLyr, tEq, tPl, tOut, tClose);
+  actions.append(tOpt, tLyr, tEq, tPl, tOut, tClose);
   titleBar.append(titleText, actions);
 
   const body = el('div', 'rw-deck-body');
@@ -588,14 +915,10 @@ const mountDeck = (container) => {
 
   const visWrap = el('div', 'rw-deck-viswrap rw-sunken');
   const canvas = el('canvas', 'rw-vis rw-deck-vis');
-  const modeBtn = btn(VIS_MODES[visMode], 'Change visualizer', () => {
-    cycleVis();
-    setText(modeBtn, VIS_MODES[visMode]);
-    vis.redraw();
-  }, 'rw-small rw-mode');
+  const modeBtn = btn(VIS_MODES[settings.get().visMode], 'Change visualizer', cycleVis, 'rw-small rw-mode');
   visWrap.append(canvas, modeBtn);
-  const vis = visualizer(canvas, { bars: 32, mode: () => visMode });
-  canvas.addEventListener('click', () => modeBtn.click());
+  const vis = visualizer(canvas, { maxBars: 64 });
+  canvas.addEventListener('click', cycleVis);
 
   let scrub = null;
   const seek = slider({
@@ -626,31 +949,48 @@ const mountDeck = (container) => {
 
   right.append(lcd, visWrap, seek.el, controls);
   body.append(left, right);
-  win.append(titleBar, body);
+  win.append(titleBar, options.el, body);
   desk.append(win);
   container.append(desk);
+
+  const applyLayout = (st) => {
+    art.hidden = !st.deckArt;
+    playlist.hidden = !st.deckPlaylist;
+    left.hidden = !st.deckArt && !st.deckPlaylist;
+    body.dataset.left = left.hidden ? 'off' : 'on';
+    setText(modeBtn, VIS_MODES[st.visMode]);
+    options.sync();
+  };
 
   // Playlist is rebuilt only when the queue or current track changes.
   let plKey = '';
   const buildPlaylist = safe(() => {
+    if (playlist.hidden) return;
     const q = LastWave.player.getQueue() || [];
     const cur = LastWave.player.getCurrentTrack();
+    const curIdx = cur ? q.findIndex((x) => x.id === cur.id) : -1;
     const key = `${q.length}|${q.map((x) => x.id).join(',')}|${cur?.id || ''}`;
     if (key === plKey) return;
     plKey = key;
-    setText(plHead, `PLAYLIST · ${q.length} ${q.length === 1 ? 'TRACK' : 'TRACKS'}`);
+    const from = q.length > PLAYLIST_WINDOW ? Math.max(0, Math.min(curIdx - 50, q.length - PLAYLIST_WINDOW)) : 0;
+    const to = Math.min(q.length, from + PLAYLIST_WINDOW);
+    setText(
+      plHead,
+      `PLAYLIST · ${q.length} ${q.length === 1 ? 'TRACK' : 'TRACKS'}${q.length > PLAYLIST_WINDOW ? ` · ${from + 1}-${to}` : ''}`
+    );
     plList.replaceChildren();
     if (!q.length) {
       plList.append(el('li', 'rw-pl-empty', 'Queue is empty'));
       return;
     }
     let activeRow = null;
-    q.forEach((item, i) => {
+    const frag = document.createDocumentFragment();
+    for (let i = from; i < to; i++) {
+      const item = q[i];
       const li = el('li');
       const b = el('button', 'rw-pl-row');
       b.type = 'button';
-      const active = Boolean(cur && item.id === cur.id);
-      if (active) {
+      if (i === curIdx) {
         b.setAttribute('aria-current', 'true');
         activeRow = b;
       }
@@ -660,13 +1000,14 @@ const mountDeck = (container) => {
         el('span', 'rw-pl-dur', item.durationSec > 0 ? fmt(item.durationSec) : '')
       );
       b.title = `${item.title} — ${item.artist}`;
-      b.addEventListener('click', () => LastWave.player.playAt(i));
+      b.addEventListener('click', () => LastWave.player.playAt?.(i));
       li.append(b);
-      plList.append(li);
-    });
+      frag.append(li);
+    }
+    plList.append(frag);
     if (activeRow) {
       const r = activeRow;
-      requestAnimationFrame(() => r.scrollIntoView({ block: 'nearest' }));
+      requestAnimationFrame(() => r.scrollIntoView?.({ block: 'nearest' }));
     }
   });
 
@@ -693,9 +1034,9 @@ const mountDeck = (container) => {
     setText(dTitle, t ? t.title : 'Ready — no track loaded');
     setText(dArtist, t ? [t.artist, t.album].filter(Boolean).join(' · ') : 'Queue something to start the deck');
     setText(dClock, `${fmt(pos)} / ${fmt(dur)}`);
-    const s = trackSpec(t);
-    setText(dSpec, s);
-    dSpec.hidden = !s;
+    const sp = trackSpec(t);
+    setText(dSpec, sp);
+    dSpec.hidden = !sp;
     seek.set(dur > 0 ? pos / dur : 0);
     seek.el.setAttribute('aria-valuetext', `${fmt(pos)} of ${fmt(dur)}`);
 
@@ -716,6 +1057,12 @@ const mountDeck = (container) => {
     buildPlaylist();
     sync();
   };
+  applyLayout(settings.get());
+  const offSettings = settings.onChange((st) => {
+    applyLayout(st);
+    plKey = ''; // playlist may have just been re-shown
+    buildPlaylist();
+  });
   const offEvents = onPlayerEvents(onAny);
   const offTick = ticker(sync);
   // Queue edits made elsewhere may not emit; re-check the playlist cheaply once a second.
@@ -725,6 +1072,7 @@ const mountDeck = (container) => {
     offTick();
     offPl();
     offEvents();
+    offSettings();
     seek.destroy();
     vis.destroy();
     container.innerHTML = '';
@@ -840,12 +1188,28 @@ const ICONS = {
 
 // ---------- register ----------
 
-const offs = [
-  LastWave.ui.registerIconPack(ICONS, pluginId),
-  LastWave.ui.registerPlayerBar({ id: 'retro-winamp-bar', mount: mountBar }, pluginId),
-  LastWave.ui.registerCustomApp({ id: 'retro-deck-app', route: DECK_ROUTE, title: 'Retro Deck', mount: mountDeck }, pluginId),
-  LastWave.ui.registerSidebarItem({ id: 'retro-deck-nav', label: 'Retro Deck', route: DECK_ROUTE, icon: 'radio' }, pluginId),
-];
+// Root attributes first, so visualizers reading skin colours on a change see the new skin.
+applyRoot(settings.get());
+const offRoot = settings.onChange(applyRoot);
+
+// Each registration is isolated: an older app missing one API still gets the rest.
+const offs = [offRoot];
+const register = (label, fn) => {
+  try {
+    const off = fn();
+    if (typeof off === 'function') offs.push(off);
+  } catch (err) {
+    console.error(`[Retro Winamp 98] could not register ${label}`, err);
+  }
+};
+register('icon pack', () => LastWave.ui.registerIconPack(ICONS, pluginId));
+register('player bar', () => LastWave.ui.registerPlayerBar({ id: 'retro-winamp-bar', mount: mountBar }, pluginId));
+register('deck page', () =>
+  LastWave.ui.registerCustomApp({ id: 'retro-deck-app', route: DECK_ROUTE, title: 'Retro Deck', mount: mountDeck }, pluginId)
+);
+register('sidebar item', () =>
+  LastWave.ui.registerSidebarItem({ id: 'retro-deck-nav', label: 'Retro Deck', route: DECK_ROUTE, icon: 'radio' }, pluginId)
+);
 
 return () => {
   for (const off of offs) {
@@ -855,4 +1219,5 @@ return () => {
       // Host already removed the slot.
     }
   }
+  clearRoot();
 };

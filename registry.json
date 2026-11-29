@@ -40,14 +40,14 @@
       "id": "retro-winamp-98",
       "name": "Retro Winamp 98",
       "type": "theme",
-      "version": "3.0.1",
+      "version": "3.1.0",
       "apiVersion": 1,
       "minAppVersion": "2.6.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
       },
-      "description": "Win98 bronze chrome with a working player bar (LCD clock, spectrum/scope/VU, seek, volume), a Retro Deck page with full playlist, retro-styled synced lyrics, and a 16-bit pixel icon pack.",
+      "description": "Win98 chrome with 5 skins, a working player bar and Retro Deck (spectrum/scope/VU, full playlist), an in-deck OPTIONS window (visualizer, CRT, font, bar buttons), retro synced lyrics and a 16-bit icon pack.",
       "tags": [
         "retro",
         "winamp",
