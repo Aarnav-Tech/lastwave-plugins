@@ -41,8 +41,18 @@ const safe = (fn) => (...args) => {
   }
 };
 
-const btn = (label, title, onClick, cls = '') => {
-  const b = el('button', `rw-btn ${cls}`.trim(), label);
+// Pixel icon (from ICONS below) + optional caption. No text glyphs: Windows renders ♥/▶ as colour emoji.
+const setIcon = (b, icon, label = '') => {
+  const key = `${icon}|${label}`;
+  if (b.dataset.icon === key) return;
+  b.dataset.icon = key;
+  b.innerHTML = ICONS[icon] ? `<span class="rw-px" aria-hidden="true">${ICONS[icon]}</span>` : '';
+  if (label) b.append(el('span', 'rw-cap', label));
+};
+
+const btn = (label, title, onClick, cls = '', icon = '') => {
+  const b = el('button', `rw-btn ${cls}`.trim(), icon ? null : label);
+  if (icon) setIcon(b, icon, label);
   b.type = 'button';
   b.title = title;
   b.setAttribute('aria-label', title);
@@ -380,7 +390,7 @@ const mountBar = (container) => {
   const clock = el('button', 'rw-clock');
   clock.type = 'button';
   clock.title = 'Toggle elapsed / remaining time';
-  const status = el('span', 'rw-status', '■ STOP');
+  const status = el('span', 'rw-status', 'STOP');
   const time = el('span', 'rw-time', '00:00');
   clock.append(status, time);
   clock.addEventListener('click', () => {
@@ -409,13 +419,13 @@ const mountBar = (container) => {
   // Transport + seek
   const center = el('div', 'rw-center');
   const row = el('div', 'rw-row');
-  const bPrev = btn('|◀', 'Previous', () => LastWave.player.previous(), 'rw-ico');
-  const bPlay = btn('▶', 'Play / Pause', () => LastWave.player.togglePlay(), 'rw-ico rw-play');
-  const bStop = btn('■', 'Stop', stop, 'rw-ico');
-  const bNext = btn('▶|', 'Next', () => LastWave.player.next(), 'rw-ico');
+  const bPrev = btn('', 'Previous', () => LastWave.player.previous(), 'rw-ico', 'prev');
+  const bPlay = btn('', 'Play / Pause', () => LastWave.player.togglePlay(), 'rw-ico rw-play', 'play');
+  const bStop = btn('', 'Stop', stop, 'rw-ico', 'stop');
+  const bNext = btn('', 'Next', () => LastWave.player.next(), 'rw-ico', 'next');
   const bShf = btn('SHF', 'Shuffle', () => LastWave.player.toggleShuffle(), 'rw-opt');
   const bRep = btn('REP', 'Repeat (off / all / one)', () => LastWave.player.cycleRepeat(), 'rw-opt');
-  const bLike = btn('♥', 'Like', () => LastWave.library.toggleLike(), 'rw-ico rw-like rw-opt');
+  const bLike = btn('', 'Like', () => LastWave.library.toggleLike(), 'rw-ico rw-like rw-opt', 'heart');
   const bLyr = btn('LYR', 'Lyrics / Now Playing', () => toggleRoute(LYRICS_ROUTE), 'rw-opt');
   const bDeck = btn('DECK', 'Retro Deck', () => toggleRoute(DECK_ROUTE), 'rw-opt rw-wide');
   const bEq = btn('EQ', 'Equalizer', () => LastWave.window.toggleRightPanel('eq'), 'rw-opt rw-wide');
@@ -477,7 +487,7 @@ const mountBar = (container) => {
     const buffering = p.isBuffering();
 
     root.dataset.state = buffering ? 'load' : playing ? 'play' : t ? 'pause' : 'stop';
-    setText(status, buffering ? '◌ LOAD' : playing ? '▶ PLAY' : t ? '❚❚ PAUSE' : '■ STOP');
+    setText(status, buffering ? 'LOAD' : playing ? 'PLAY' : t ? 'PAUSE' : 'STOP');
     setText(time, showRemaining && dur > 0 ? fmt(-(dur - pos)) : fmt(pos));
     setText(title, t ? t.title : 'LASTWAVE 98 · NO TRACK');
     setText(artist, t ? [t.artist, t.album].filter(Boolean).join(' — ') : 'Pick something to play');
@@ -487,7 +497,7 @@ const mountBar = (container) => {
     seek.set(dur > 0 ? pos / dur : 0);
     seek.el.setAttribute('aria-valuetext', `${fmt(pos)} of ${fmt(dur)}`);
 
-    setText(bPlay, playing ? '❚❚' : '▶');
+    setIcon(bPlay, playing ? 'pause' : 'play');
     bPlay.title = playing ? 'Pause' : 'Play';
     bPlay.setOn(playing);
     bShf.setOn(p.getShuffle());
@@ -537,7 +547,7 @@ const mountDeck = (container) => {
   const tEq = btn('EQ', 'Equalizer', () => LastWave.window.toggleRightPanel('eq'), 'rw-small');
   const tPl = btn('PL', 'Queue', () => LastWave.window.toggleRightPanel('queue'), 'rw-small');
   const tOut = btn('OUT', 'Audio output', () => LastWave.window.toggleRightPanel('output'), 'rw-small');
-  const tClose = btn('×', 'Close deck', () => LastWave.nav.back(), 'rw-small rw-close');
+  const tClose = btn('', 'Close deck', () => LastWave.nav.back(), 'rw-small rw-close', 'close');
   actions.append(tLyr, tEq, tPl, tOut, tClose);
   titleBar.append(titleText, actions);
 
@@ -604,14 +614,14 @@ const mountDeck = (container) => {
   });
 
   const controls = el('div', 'rw-deck-controls');
-  const cPrev = btn('|◀ PREV', 'Previous', () => LastWave.player.previous());
-  const cPlay = btn('▶ PLAY', 'Play / Pause', () => LastWave.player.togglePlay(), 'rw-play');
-  const cStop = btn('■ STOP', 'Stop', stop);
-  const cNext = btn('NEXT ▶|', 'Next', () => LastWave.player.next());
+  const cPrev = btn('PREV', 'Previous', () => LastWave.player.previous(), '', 'prev');
+  const cPlay = btn('PLAY', 'Play / Pause', () => LastWave.player.togglePlay(), 'rw-play', 'play');
+  const cStop = btn('STOP', 'Stop', stop, '', 'stop');
+  const cNext = btn('NEXT', 'Next', () => LastWave.player.next(), '', 'next');
   const sep = el('span', 'rw-sep');
-  const cShf = btn('SHUFFLE', 'Shuffle', () => LastWave.player.toggleShuffle());
-  const cRep = btn('REPEAT', 'Repeat (off / all / one)', () => LastWave.player.cycleRepeat());
-  const cLike = btn('♥ LIKE', 'Like', () => LastWave.library.toggleLike(), 'rw-like');
+  const cShf = btn('SHUFFLE', 'Shuffle', () => LastWave.player.toggleShuffle(), '', 'shuffle');
+  const cRep = btn('REPEAT', 'Repeat (off / all / one)', () => LastWave.player.cycleRepeat(), '', 'repeat');
+  const cLike = btn('LIKE', 'Like', () => LastWave.library.toggleLike(), 'rw-like', 'heart');
   controls.append(cPrev, cPlay, cStop, cNext, sep, cShf, cRep, cLike);
 
   right.append(lcd, visWrap, seek.el, controls);
@@ -689,11 +699,11 @@ const mountDeck = (container) => {
     seek.set(dur > 0 ? pos / dur : 0);
     seek.el.setAttribute('aria-valuetext', `${fmt(pos)} of ${fmt(dur)}`);
 
-    setText(cPlay, playing ? '❚❚ PAUSE' : '▶ PLAY');
+    setIcon(cPlay, playing ? 'pause' : 'play', playing ? 'PAUSE' : 'PLAY');
     cPlay.setOn(playing);
     cShf.setOn(p.getShuffle());
     const rep = p.getRepeat();
-    setText(cRep, rep === 'one' ? 'REPEAT 1' : rep === 'all' ? 'REPEAT ALL' : 'REPEAT');
+    setIcon(cRep, rep === 'one' ? 'repeatOne' : 'repeat', rep === 'one' ? 'REPEAT 1' : rep === 'all' ? 'REPEAT ALL' : 'REPEAT');
     cRep.setOn(rep !== 'off');
     cLike.setOn(Boolean(t && LastWave.library.isLiked(t.id)));
     cLike.disabled = !t;
@@ -746,6 +756,7 @@ const ICONS = {
   panelLeft: px('<path d="M2 3h12v10H2V3zm2 2v6h2V5H4zm4 0v6h4V5H8z"/>'),
   play: px('<path d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4V2z"/>'),
   pause: px('<path d="M3 2h4v12H3V2zm6 0h4v12H9V2z"/>'),
+  stop: px('<path d="M3 3h10v10H3V3z"/>'),
   prev: px('<path d="M2 2h2v12H2V2zm10 0h2v12h-2v-2h-2v-2H8V9H6V7h2V6h2V4h2V2z"/>'),
   next: px('<path d="M12 2h2v12h-2V2zM2 2h2v2h2v2h2v1h2v2H8v1H6v2H4v2H2V2z"/>'),
   shuffle: px('<path d="M2 4h3v2H2V4zm9 0h3v2h-3V4zm-6 2h2v2H5V6zm4 0h2v2H9V6zm-2 2h2v2H7V8zm-2 2h2v2H5v-2zm4 0h2v2H9v-2zm-7 2h3v2H2v-2zm9 0h3v2h-3v-2z"/>'),
