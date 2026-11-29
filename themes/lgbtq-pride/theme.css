@@ -1,0 +1,203 @@
+/* LGBTQ+ Theme for LastWave (apiVersion: 1)
+ *
+ * Legibility rule: text always sits on a dark, near-neutral surface.
+ * The rainbow is used only for strips, markers, glows and focus — never behind text.
+ * WCAG contrast on --lw-bg (#100e15): primary 17.9:1, secondary 11.6:1, tertiary 6.7:1, accent 8.6:1;
+ * on raised surfaces all stay >= 5.9:1; dark text on the accent fill is 8.5:1.
+ */
+
+:root {
+  /* Pride stripes, brightened slightly so each one reads on the dark base */
+  --pride-red: #ff4d5e;
+  --pride-orange: #ff9a3c;
+  --pride-yellow: #ffe14d;
+  --pride-green: #3ddc84;
+  --pride-blue: #4d9bff;
+  --pride-violet: #b77bff;
+  --pride: linear-gradient(
+    90deg,
+    var(--pride-red) 0%,
+    var(--pride-orange) 20%,
+    var(--pride-yellow) 40%,
+    var(--pride-green) 60%,
+    var(--pride-blue) 80%,
+    var(--pride-violet) 100%
+  );
+  --pride-v: linear-gradient(
+    180deg,
+    var(--pride-red) 0%,
+    var(--pride-orange) 20%,
+    var(--pride-yellow) 40%,
+    var(--pride-green) 60%,
+    var(--pride-blue) 80%,
+    var(--pride-violet) 100%
+  );
+
+  --lw-bg: #100e15;
+  --lw-bg-deep: #0b0a0f;
+  --lw-bg-base: #100e15;
+  --lw-surface: #18151f;
+  --lw-surface-raised: #1f1b28;
+  --lw-bg-elevated: #1f1b28;
+  --lw-surface-hover: #262130;
+  --lw-surface-overlay: #2a2435;
+
+  --lw-panel-translucent: rgba(20, 17, 27, 0.96);
+  --lw-dock-translucent: rgba(16, 14, 21, 0.97);
+  --lw-rail-translucent: rgba(14, 12, 19, 0.94);
+
+  --lw-outline: rgba(255, 255, 255, 0.12);
+  --lw-outline-soft: rgba(255, 255, 255, 0.07);
+  --lw-outline-subtle: rgba(255, 255, 255, 0.06);
+  --lw-divider: rgba(255, 255, 255, 0.08);
+
+  --lw-text-primary: #f8f6fc;
+  --lw-text-secondary: #cdc6da;
+  --lw-text-tertiary: #9d95ae;
+
+  /* Violet accent: readable as text on dark AND as a fill under dark on-accent text */
+  --lw-accent: #c39bff;
+  --lw-accent-subtle: rgba(195, 155, 255, 0.16);
+  --lw-on-accent: #160d24;
+  --lw-focus-ring: #ffe14d;
+
+  --lw-wash-hover: rgba(255, 255, 255, 0.06);
+  --lw-wash-pressed: rgba(255, 255, 255, 0.1);
+  --lw-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+
+  --lw-success: #3ddc84;
+  --lw-warn: #ffb347;
+  --lw-warning: #ffb347;
+  --lw-danger: #ff5d6c;
+
+  --lw-shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --lw-shadow-artwork: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --lw-shadow-flyout: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --lw-shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* Soft rainbow aurora at the edges of the window, kept dim so it never competes with text */
+[data-lw="app-shell"] {
+  background:
+    radial-gradient(ellipse 55% 40% at 0% 0%, rgba(255, 77, 94, 0.11), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 0%, rgba(255, 225, 77, 0.06), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 100% 10%, rgba(61, 220, 132, 0.08), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(77, 155, 255, 0.11), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgba(183, 123, 255, 0.12), transparent 70%),
+    var(--lw-bg) !important;
+}
+
+/* Rainbow strip under the title bar */
+[data-lw="title-bar"] {
+  background: rgba(11, 10, 15, 0.82) !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  position: relative;
+}
+
+[data-lw="title-bar"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pride);
+  pointer-events: none;
+}
+
+[data-lw="sidebar"] {
+  background: var(--lw-rail-translucent) !important;
+  border-right: 1px solid var(--lw-divider) !important;
+}
+
+/* Active nav marker becomes a vertical rainbow bar */
+[data-lw="sidebar-item"]::before {
+  background: var(--pride-v) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: rgba(195, 155, 255, 0.12) !important;
+  color: var(--lw-text-primary) !important;
+}
+
+/* Rainbow strip along the top of the player bar */
+[data-lw="player-bar"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--pride);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-lw="player-bar"] {
+  border-top-color: transparent !important;
+}
+
+/* Hero headers and shelves: a short rainbow underline as a section mark */
+[data-lw="hero-header"] {
+  position: relative;
+}
+
+[data-lw="hero-header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 96px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--pride);
+  pointer-events: none;
+}
+
+/* Now playing track row: rainbow edge, text stays on solid surface */
+[data-lw="track-row"][data-active="true"] {
+  background:
+    var(--pride-v) left / 3px 100% no-repeat,
+    rgba(195, 155, 255, 0.12) !important;
+}
+
+[data-lw="track-row"]:hover {
+  background-color: var(--lw-surface-hover);
+}
+
+/* Drawers and popovers: opaque so nothing bleeds through text */
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  background: var(--lw-panel-translucent) !important;
+  border-left: 1px solid var(--lw-divider) !important;
+}
+
+dialog,
+.lw-popover,
+.lw-tooltip {
+  background: var(--lw-surface-raised) !important;
+  border: 1px solid var(--lw-outline) !important;
+  color: var(--lw-text-primary);
+}
+
+/* Now Playing: rainbow halo behind the artwork, never behind lyrics */
+[data-lw="now-playing"] [data-lw="artwork"] {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.06),
+    -14px -10px 40px -12px rgba(255, 77, 94, 0.45),
+    14px -10px 40px -12px rgba(255, 225, 77, 0.35),
+    14px 12px 40px -12px rgba(77, 155, 255, 0.45),
+    -14px 12px 40px -12px rgba(183, 123, 255, 0.45) !important;
+}
+
+/* Lyrics stay crisp white for maximum readability */
+[data-lw="lyrics-view"] {
+  --lw-lyric-ink: #ffffff !important;
+}
+
+/* High-visibility keyboard focus everywhere */
+:focus-visible {
+  outline-color: var(--lw-focus-ring) !important;
+}
