@@ -1,0 +1,35 @@
+/* Aurora Seekbar — the progress fill becomes a flowing aurora (your accent blended with
+   violet, cyan and green), with a glowing playhead. */
+
+[data-lw="player-seekbar"] .dock-slider-fill {
+  background: linear-gradient(
+    90deg,
+    var(--lw-accent, #7c9bff),
+    #b46bff,
+    #3ee6ff,
+    #5cffa1,
+    var(--lw-accent, #7c9bff)
+  ) !important;
+  background-size: 300% 100% !important;
+  animation: lw-aurora-flow 6s linear infinite;
+  box-shadow: 0 0 8px rgba(124, 155, 255, 0.55), 0 0 16px rgba(62, 230, 255, 0.25);
+}
+
+[data-lw="player-seekbar"] .dock-slider-thumb {
+  background: #fff !important;
+  box-shadow:
+    0 0 0 3px rgba(180, 107, 255, 0.45),
+    0 0 12px rgba(62, 230, 255, 0.9) !important;
+}
+
+@keyframes lw-aurora-flow {
+  to { background-position: 300% 0; }
+}
+
+:root[data-reduced-motion] [data-lw="player-seekbar"] .dock-slider-fill {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="player-seekbar"] .dock-slider-fill { animation: none; }
+}

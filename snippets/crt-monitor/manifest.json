@@ -1,0 +1,18 @@
+{
+  "id": "crt-monitor",
+  "name": "CRT Monitor",
+  "type": "snippet",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "Scanlines, curved-glass vignette, RGB phosphor mask and a slow rolling refresh bar over the whole app.",
+  "tags": ["retro", "crt", "overlay", "scanlines"],
+  "previews": [],
+  "swatch": ["#0a0a0a", "#1a1a1a", "#39ff7a"],
+  "updatedAt": "2026-11-29",
+  "entry": "snippet.css"
+}

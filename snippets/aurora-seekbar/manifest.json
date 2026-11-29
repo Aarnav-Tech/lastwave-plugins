@@ -1,0 +1,18 @@
+{
+  "id": "aurora-seekbar",
+  "name": "Aurora Seekbar",
+  "type": "snippet",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "A flowing aurora progress bar (accent, violet, cyan, green) with a glowing playhead.",
+  "tags": ["seekbar", "aurora", "gradient", "animated"],
+  "previews": [],
+  "swatch": ["#0d1020", "#1a2040", "#3ee6ff"],
+  "updatedAt": "2026-11-29",
+  "entry": "snippet.css"
+}

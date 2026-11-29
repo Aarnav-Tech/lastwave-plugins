@@ -1,0 +1,42 @@
+/* Vinyl Artwork — Now Playing cover art becomes a spinning record: round, grooved,
+   with a light sheen and a centre spindle hole. Works with any theme. */
+
+[data-lw="now-playing"] :has(> [data-lw="artwork"]) {
+  border-radius: 50% !important;
+}
+
+[data-lw="now-playing"] [data-lw="artwork"] {
+  border-radius: 50% !important;
+  animation: lw-vinyl-spin 8s linear infinite;
+  box-shadow:
+    0 0 0 6px #111,
+    0 0 0 7px rgba(255, 255, 255, 0.08),
+    0 18px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Grooves + sheen over the art, spindle hole in the middle */
+[data-lw="now-playing"] [data-lw="artwork"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #0b0b0d 0 2.2%, rgba(255, 255, 255, 0.35) 2.3% 2.7%, transparent 2.8%),
+    repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, 0.11) 3px 4px),
+    conic-gradient(from 20deg, transparent 0 30deg, rgba(255, 255, 255, 0.16) 50deg, transparent 75deg 205deg, rgba(255, 255, 255, 0.12) 225deg, transparent 250deg);
+  mix-blend-mode: overlay;
+}
+
+@keyframes lw-vinyl-spin {
+  to { transform: rotate(360deg); }
+}
+
+:root[data-reduced-motion] [data-lw="now-playing"] [data-lw="artwork"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="now-playing"] [data-lw="artwork"] { animation: none; }
+}

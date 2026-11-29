@@ -1,0 +1,46 @@
+/* Neon Lyrics — the line being sung turns into a pulsing neon tube in your accent colour;
+   the other lines dim back so it pops. Text stays white for readability. */
+
+[data-lw="lyrics-line"][data-active="true"] {
+  --lw-lyric-ink: #ffffff;
+  filter:
+    drop-shadow(0 0 2px #fff)
+    drop-shadow(0 0 8px var(--lw-accent, #ff3df2))
+    drop-shadow(0 0 22px var(--lw-accent, #ff3df2));
+  animation: lw-neon-pulse 2.4s ease-in-out infinite;
+}
+
+[data-lw="lyrics-line"]:not([data-active="true"]) {
+  opacity: 0.55;
+}
+
+@keyframes lw-neon-pulse {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 2px #fff)
+      drop-shadow(0 0 8px var(--lw-accent, #ff3df2))
+      drop-shadow(0 0 22px var(--lw-accent, #ff3df2));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 1px #fff)
+      drop-shadow(0 0 5px var(--lw-accent, #ff3df2))
+      drop-shadow(0 0 12px var(--lw-accent, #ff3df2));
+  }
+  /* A quick "tube flicker" now and then */
+  71% { filter: drop-shadow(0 0 1px #fff); }
+  72% {
+    filter:
+      drop-shadow(0 0 2px #fff)
+      drop-shadow(0 0 8px var(--lw-accent, #ff3df2))
+      drop-shadow(0 0 22px var(--lw-accent, #ff3df2));
+  }
+}
+
+:root[data-reduced-motion] [data-lw="lyrics-line"][data-active="true"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="lyrics-line"][data-active="true"] { animation: none; }
+}
