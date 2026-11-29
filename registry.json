@@ -3,7 +3,7 @@
   "plugins": [
     {
       "id": "gta-vi-vice-dusk",
-      "name": "GTA VI — Vice Dusk",
+      "name": "GTA VI \u2014 Vice Dusk",
       "type": "theme",
       "version": "1.0.1",
       "apiVersion": 1,
@@ -13,9 +13,21 @@
         "github": "Clash-Projects"
       },
       "description": "Leonida sunset gradient blending midnight violet, magenta plum, and warm Vice City coral glow.",
-      "tags": ["gta-vi", "vice-city", "gradient", "neon", "dark", "purple"],
+      "tags": [
+        "gta-vi",
+        "vice-city",
+        "gradient",
+        "neon",
+        "dark",
+        "purple"
+      ],
       "previews": [],
-      "swatch": ["#120721", "#441450", "#ff4fa3", "#ff7a59"],
+      "swatch": [
+        "#120721",
+        "#441450",
+        "#ff4fa3",
+        "#ff7a59"
+      ],
       "updatedAt": "2026-11-27",
       "featured": true,
       "staffPick": true,
@@ -36,9 +48,22 @@
         "github": "Clash-Projects"
       },
       "description": "Win98 bronze chrome with a working player bar (LCD clock, spectrum/scope/VU, seek, volume), a Retro Deck page with full playlist, retro-styled synced lyrics, and a 16-bit pixel icon pack.",
-      "tags": ["retro", "winamp", "win98", "crt", "visualizer", "custom-ui", "icon-pack"],
+      "tags": [
+        "retro",
+        "winamp",
+        "win98",
+        "crt",
+        "visualizer",
+        "custom-ui",
+        "icon-pack"
+      ],
       "previews": [],
-      "swatch": ["#baaa94", "#573316", "#ffbf57", "#261d17"],
+      "swatch": [
+        "#baaa94",
+        "#573316",
+        "#ffbf57",
+        "#261d17"
+      ],
       "updatedAt": "2026-11-29",
       "featured": false,
       "staffPick": true,
@@ -60,9 +85,21 @@
         "github": "Clash-Projects"
       },
       "description": "Full pride rainbow across the whole app (title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows, buttons) with every text colour passing WCAG AA contrast.",
-      "tags": ["pride", "lgbtq", "rainbow", "dark", "colorful", "accessible"],
+      "tags": [
+        "pride",
+        "lgbtq",
+        "rainbow",
+        "dark",
+        "colorful",
+        "accessible"
+      ],
       "previews": [],
-      "swatch": ["#100e15", "#1f1b28", "#c39bff", "#ffe14d"],
+      "swatch": [
+        "#100e15",
+        "#1f1b28",
+        "#c39bff",
+        "#ffe14d"
+      ],
       "updatedAt": "2026-11-29",
       "featured": false,
       "staffPick": false,
@@ -84,13 +121,31 @@
         "github": "NONDEADER"
       },
       "description": "Pitch-black (#000000) brutalist minimal theme with 0px sharp corners everywhere, Geist Mono typography, apricot/peppermint accents, and a 114-icon sharp geometric SVG pack.",
-      "tags": ["dark", "amoled", "minimal", "monolith", "monospace", "sharp", "icon-pack"],
-      "previews": ["previews/preview_1.png", "previews/preview_2.png", "previews/preview_3.png"],
-      "swatch": ["#000000", "#080808", "#ffc799", "#99ffe4"],
+      "tags": [
+        "dark",
+        "amoled",
+        "minimal",
+        "monolith",
+        "monospace",
+        "sharp",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/preview_1.png",
+        "previews/preview_2.png",
+        "previews/preview_3.png"
+      ],
+      "swatch": [
+        "#000000",
+        "#080808",
+        "#ffc799",
+        "#99ffe4"
+      ],
       "updatedAt": "2026-11-29",
       "repo": "NONDEADER/lastwave-monolith",
       "commit": "c8554a10c5022e5c9d80a606e3edfc72ab61be00",
-      "subpath": ""
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
