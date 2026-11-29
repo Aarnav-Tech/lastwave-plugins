@@ -1,0 +1,317 @@
+/* Trans Pride Theme for LastWave (apiVersion: 1)
+ *
+ * The transgender flag everywhere: chrome (title bar, sidebar, player bar) carries the
+ * five stripes (blue, pink, white, pink, blue), the page glows blue and pink, and headings,
+ * icons, lyrics, rows, sliders and buttons cycle through the stripes in flag order.
+ * Legibility rule: wherever text sits on the flag, a dark scrim keeps it readable;
+ * coloured text uses the flag colours on the dark base (blue 11:1, pink 10:1, white 18:1).
+ * Primary buttons put dark text on the flag (>= 11:1). Everything passes WCAG AA.
+ */
+
+:root {
+  /* Flag stripes */
+  --trans-blue: #5bcefa;
+  --trans-pink: #f5a9b8;
+  --trans-white: #ffffff;
+
+  /* Text inks on dark (flag colours are already light enough) */
+  --trans-ink-blue: #7fd8fb;
+  --trans-ink-pink: #f8bfca;
+  --trans-ink-white: #ffffff;
+
+  --trans: linear-gradient(90deg, var(--trans-blue) 0 20%, var(--trans-pink) 20% 40%, var(--trans-white) 40% 60%, var(--trans-pink) 60% 80%, var(--trans-blue) 80% 100%);
+  --trans-v: linear-gradient(180deg, var(--trans-blue) 0 20%, var(--trans-pink) 20% 40%, var(--trans-white) 40% 60%, var(--trans-pink) 60% 80%, var(--trans-blue) 80% 100%);
+  --trans-soft: linear-gradient(90deg, var(--trans-blue), var(--trans-pink), var(--trans-white), var(--trans-pink), var(--trans-blue));
+  --trans-soft-v: linear-gradient(180deg, var(--trans-blue), var(--trans-pink), var(--trans-white), var(--trans-pink), var(--trans-blue));
+  --trans-ink: linear-gradient(90deg, var(--trans-ink-blue), var(--trans-ink-pink), var(--trans-ink-white), var(--trans-ink-pink), var(--trans-ink-blue));
+  /* Dark scrim laid over the flag where text sits on it */
+  --trans-scrim: linear-gradient(rgba(11, 12, 20, 0.72), rgba(11, 12, 20, 0.72));
+
+  --lw-bg: #0f1018;
+  --lw-bg-deep: #0a0b11;
+  --lw-bg-base: #0f1018;
+  --lw-surface: rgba(24, 26, 38, 0.86);
+  --lw-surface-raised: #1c1e2b;
+  --lw-bg-elevated: #1c1e2b;
+  --lw-surface-hover: #252838;
+  --lw-surface-overlay: #2a2d3e;
+
+  --lw-panel-translucent: rgba(18, 19, 28, 0.96);
+  --lw-dock-translucent: rgba(15, 16, 24, 0.97);
+  --lw-rail-translucent: rgba(13, 14, 21, 0.94);
+
+  --lw-outline: rgba(255, 255, 255, 0.14);
+  --lw-outline-soft: rgba(255, 255, 255, 0.08);
+  --lw-outline-subtle: rgba(255, 255, 255, 0.06);
+  --lw-divider: rgba(255, 255, 255, 0.09);
+
+  --lw-text-primary: #ffffff;
+  --lw-text-secondary: #d6dbe8;
+  --lw-text-tertiary: #a2a8ba;
+
+  --lw-accent: #f5a9b8;
+  --lw-accent-subtle: rgba(245, 169, 184, 0.18);
+  --lw-on-accent: #13101a;
+  --lw-focus-ring: #5bcefa;
+
+  --lw-wash-hover: rgba(255, 255, 255, 0.07);
+  --lw-wash-pressed: rgba(255, 255, 255, 0.12);
+  --lw-scrollbar-thumb: rgba(255, 255, 255, 0.3);
+
+  --lw-success: #3ddc84;
+  --lw-warn: #ffb347;
+  --lw-warning: #ffb347;
+  --lw-danger: #ff5d6c;
+
+  --lw-shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --lw-shadow-artwork: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --lw-shadow-flyout: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --lw-shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+::selection {
+  background: rgba(91, 206, 250, 0.45);
+  color: #fff;
+}
+
+/* ---------- Whole-window blue/pink glow ---------- */
+
+[data-lw="app-shell"] {
+  background:
+    radial-gradient(ellipse 60% 45% at 0% 0%, rgba(91, 206, 250, 0.24), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 50% 0%, rgba(245, 169, 184, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 100% 35%, rgba(91, 206, 250, 0.18), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 100% 100%, rgba(245, 169, 184, 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 60%, rgba(255, 255, 255, 0.04), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 0% 100%, rgba(91, 206, 250, 0.22), transparent 70%),
+    var(--lw-bg) !important;
+}
+
+[data-lw="main-stage"] {
+  background: transparent !important;
+}
+
+/* ---------- Title bar: flag under a scrim ---------- */
+
+[data-lw="title-bar"] {
+  background: var(--trans-scrim), var(--trans-soft) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-lw="title-bar"] > * {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+[data-lw="title-bar"] button {
+  color: #fff !important;
+}
+
+[data-lw="title-bar"] input {
+  background: rgba(10, 11, 17, 0.8) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+[data-lw="title-bar"] input::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ---------- Sidebar: vertical flag under a scrim, icons follow the stripes ---------- */
+
+[data-lw="sidebar"] {
+  background:
+    linear-gradient(rgba(11, 12, 20, 0.78), rgba(11, 12, 20, 0.78)),
+    var(--trans-soft-v) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-lw="sidebar-item"] {
+  color: #fff !important;
+}
+
+[data-lw="sidebar-item"]:nth-of-type(5n + 1) :is(svg, .rail-icon) { color: var(--trans-ink-blue); }
+[data-lw="sidebar-item"]:nth-of-type(5n + 2) :is(svg, .rail-icon) { color: var(--trans-ink-pink); }
+[data-lw="sidebar-item"]:nth-of-type(5n + 3) :is(svg, .rail-icon) { color: var(--trans-ink-white); }
+[data-lw="sidebar-item"]:nth-of-type(5n + 4) :is(svg, .rail-icon) { color: var(--trans-ink-pink); }
+[data-lw="sidebar-item"]:nth-of-type(5n + 5) :is(svg, .rail-icon) { color: var(--trans-ink-blue); }
+
+[data-lw="sidebar-item"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+[data-lw="sidebar-item"]::before {
+  background: var(--trans-v) !important;
+}
+
+/* ---------- Player bar: flag under a scrim, flag seek bar ---------- */
+
+[data-lw="player-bar"] {
+  border-top: 0 !important;
+}
+
+[data-lw="player-bar"] > .dock-backdrop {
+  background:
+    linear-gradient(rgba(11, 12, 20, 0.74), rgba(11, 12, 20, 0.74)),
+    var(--trans-soft) !important;
+}
+
+[data-lw="player-bar"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--trans);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-lw="player-seekbar"] .dock-slider-fill {
+  background: var(--trans-soft) !important;
+}
+
+[data-lw="player-seekbar"] .dock-slider-thumb {
+  background: #fff !important;
+  box-shadow: 0 0 0 2px rgba(245, 169, 184, 0.75);
+}
+
+/* ---------- Page content ---------- */
+
+/* Page titles in the flag colours */
+[data-lw="hero-header"] h1,
+[data-lw="main-stage"] h1 {
+  background: var(--trans-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-lw="hero-header"] {
+  position: relative;
+}
+
+[data-lw="hero-header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--trans);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Shelf headings follow the stripes */
+[data-lw="shelf"]:nth-of-type(5n + 1) h2 { color: var(--trans-ink-blue) !important; }
+[data-lw="shelf"]:nth-of-type(5n + 2) h2 { color: var(--trans-ink-pink) !important; }
+[data-lw="shelf"]:nth-of-type(5n + 3) h2 { color: var(--trans-ink-white) !important; }
+[data-lw="shelf"]:nth-of-type(5n + 4) h2 { color: var(--trans-ink-pink) !important; }
+[data-lw="shelf"]:nth-of-type(5n + 5) h2 { color: var(--trans-ink-blue) !important; }
+
+/* Primary buttons: flag fill with dark text */
+[class*="bg-[var(--lw-accent)]"] {
+  background: var(--trans-soft) !important;
+  color: var(--lw-on-accent) !important;
+}
+
+/* Track rows: stripe on the left edge in flag order; the playing row gets the full flag */
+[data-lw="track-row"] {
+  box-shadow: inset 3px 0 0 var(--row-stripe, transparent);
+}
+
+[data-lw="track-row"]:nth-of-type(5n + 1) { --row-stripe: rgba(91, 206, 250, 0.8); }
+[data-lw="track-row"]:nth-of-type(5n + 2) { --row-stripe: rgba(245, 169, 184, 0.8); }
+[data-lw="track-row"]:nth-of-type(5n + 3) { --row-stripe: rgba(255, 255, 255, 0.8); }
+[data-lw="track-row"]:nth-of-type(5n + 4) { --row-stripe: rgba(245, 169, 184, 0.8); }
+[data-lw="track-row"]:nth-of-type(5n + 5) { --row-stripe: rgba(91, 206, 250, 0.8); }
+
+[data-lw="track-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-lw="track-row"][data-active="true"] {
+  background:
+    var(--trans-v) left / 4px 100% no-repeat,
+    linear-gradient(90deg, rgba(91, 206, 250, 0.16), rgba(245, 169, 184, 0.14), rgba(255, 255, 255, 0.06), rgba(245, 169, 184, 0.14), rgba(91, 206, 250, 0.16)) !important;
+  box-shadow: none;
+}
+
+/* Artwork: subtle edge + depth so covers pop off the glowing background */
+[data-lw="artwork"] {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Drawers, dialogs, popovers: opaque dark with a flag strip */
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  background: var(--lw-panel-translucent) !important;
+  border-left: 0 !important;
+  position: relative;
+}
+
+[data-lw="queue-panel"]::before,
+[data-lw="equalizer-panel"]::before,
+[data-lw="canvas-panel"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--trans-v);
+  pointer-events: none;
+  z-index: 2;
+}
+
+dialog,
+.lw-popover {
+  background: var(--trans) top / 100% 3px no-repeat, var(--lw-surface-raised) !important;
+  border: 1px solid var(--lw-outline) !important;
+  color: var(--lw-text-primary);
+}
+
+.lw-tooltip {
+  background: #1c1e2b !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Overlay scrollbar thumb in the flag */
+.lw-overlay-thumb {
+  background: var(--trans-soft-v) !important;
+}
+
+/* ---------- Now Playing & lyrics ---------- */
+
+[data-lw="now-playing"] [data-lw="artwork"] {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.12),
+    -18px -14px 50px -10px rgba(91, 206, 250, 0.55),
+    18px -14px 50px -10px rgba(245, 169, 184, 0.5),
+    18px 16px 50px -10px rgba(91, 206, 250, 0.55),
+    -18px 16px 50px -10px rgba(245, 169, 184, 0.5) !important;
+}
+
+/* Lyric lines walk the flag: blue, pink, white, pink, blue */
+[data-lw="lyrics-line"]:nth-child(5n + 1) { --lw-lyric-ink: var(--trans-ink-blue); }
+[data-lw="lyrics-line"]:nth-child(5n + 2) { --lw-lyric-ink: var(--trans-ink-pink); }
+[data-lw="lyrics-line"]:nth-child(5n + 3) { --lw-lyric-ink: var(--trans-ink-white); }
+[data-lw="lyrics-line"]:nth-child(5n + 4) { --lw-lyric-ink: var(--trans-ink-pink); }
+[data-lw="lyrics-line"]:nth-child(5n + 5) { --lw-lyric-ink: var(--trans-ink-blue); }
+
+/* ---------- Focus ---------- */
+
+:focus-visible {
+  outline-color: var(--lw-focus-ring) !important;
+}
