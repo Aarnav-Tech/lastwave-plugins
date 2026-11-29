@@ -1,4 +1,4 @@
-/* Retro Winamp 98 v2.0 — Brownish Espresso & Taupe Bronze Studio Overhaul (apiVersion: 1) */
+/* Retro Winamp 98 v3.0 — Espresso Bronze Edition (apiVersion: 1) */
 
 :root {
   --lw-bg: #1c1510;
@@ -42,9 +42,29 @@
   --lw-dock-h: 78px;
   --lw-font-family: "Consolas", "Lucida Console", "Courier New", monospace;
   --lw-font-display: "Consolas", "Lucida Console", "Courier New", monospace;
+
+  /* Theme-private palette (used by the rw-* components below) */
+  --rw-chassis: #baaa94;
+  --rw-chassis-hi: #cbbca6;
+  --rw-bevel-light: #dfd2c0;
+  --rw-bevel-dark: #4b3d30;
+  --rw-ink: #1e140c;
+  --rw-lcd: #110c07;
+  --rw-lcd-track: #19120c;
+  --rw-lcd-border: #3b2b1e;
+  --rw-crt: #0c0805;
+  --rw-desk: #2b2018;
+  --rw-amber: #ffbf57;
+  --rw-amber-soft: #d8a567;
+  --rw-amber-dim: #9f7644;
+  --rw-green: #4ce87a;
+  --rw-sel: #573316;
+  --rw-sel-fg: #ffcf6e;
+  --rw-title: linear-gradient(90deg, #3c2212 0%, #7d4b24 100%);
 }
 
-/* Force crisp 0px retro corners across shell, drawers, dialogs, and popovers */
+/* ---------- Global chrome ---------- */
+
 [data-lw="app-shell"] *,
 [data-lw="sidebar"] *,
 [data-lw="main-stage"] *,
@@ -53,10 +73,10 @@ dialog *,
 .lw-popover,
 .lw-popover *,
 .lw-tooltip {
-  border-radius: 0px !important;
+  border-radius: 0 !important;
 }
 
-/* Disable redundant backdrop blur behind solid opaque brown surfaces so WebView2 stays fast */
+/* Solid surfaces: no backdrop blur (keeps WebView2 fast) */
 [data-lw="title-bar"],
 [data-lw="sidebar"],
 [data-lw="player-bar"],
@@ -69,16 +89,10 @@ dialog,
   -webkit-backdrop-filter: none !important;
 }
 
-[data-lw="player-bar"] {
-  position: relative;
-  z-index: 20;
-}
-
-/* Burnished Espresso-Bronze Win98 Title Bar */
 [data-lw="title-bar"] {
-  background: linear-gradient(90deg, #3c2212 0%, #7d4b24 100%) !important;
-  border-bottom: 2px solid #dfd2c0 !important;
-  box-shadow: inset 0 -1px 0 #4b3d30 !important;
+  background: var(--rw-title) !important;
+  border-bottom: 2px solid var(--rw-bevel-light) !important;
+  box-shadow: inset 0 -1px 0 var(--rw-bevel-dark) !important;
   color: #f4ead8 !important;
 }
 
@@ -88,25 +102,23 @@ dialog,
 
 [data-lw="title-bar"] button:hover {
   background: rgba(244, 234, 216, 0.14) !important;
-  color: #ffffff !important;
+  color: #fff !important;
 }
 
 [data-lw="title-bar"] input {
   background: #120c08 !important;
-  color: #ffbf57 !important;
-  border-top: 2px solid #4b3d30 !important;
-  border-left: 2px solid #4b3d30 !important;
-  border-right: 2px solid #dfd2c0 !important;
-  border-bottom: 2px solid #dfd2c0 !important;
+  color: var(--rw-amber) !important;
+  border-top: 2px solid var(--rw-bevel-dark) !important;
+  border-left: 2px solid var(--rw-bevel-dark) !important;
+  border-right: 2px solid var(--rw-bevel-light) !important;
+  border-bottom: 2px solid var(--rw-bevel-light) !important;
   box-shadow: none !important;
-  padding: 0 28px 0 30px !important;
 }
 
 [data-lw="title-bar"] input::placeholder {
   color: rgba(255, 191, 87, 0.55) !important;
 }
 
-/* Left Sidebar Rail — Dark Walnut Chrome */
 [data-lw="sidebar"] {
   background: #211914 !important;
   border-right: 2px solid #5c4938 !important;
@@ -120,43 +132,33 @@ dialog,
 
 [data-lw="sidebar-item"]:hover {
   background: #30241c !important;
-  border-top: 1px solid #7d644e !important;
-  border-left: 1px solid #7d644e !important;
-  border-right: 1px solid #140f0c !important;
-  border-bottom: 1px solid #140f0c !important;
+  border-color: #7d644e #140f0c #140f0c #7d644e !important;
   color: #f4ead8 !important;
 }
 
 [data-lw="sidebar-item"][data-active="true"] {
-  background: #573316 !important;
-  color: #ffcf6e !important;
-  border-top: 1px solid #dfd2c0 !important;
-  border-left: 1px solid #dfd2c0 !important;
-  border-right: 1px solid #3a2618 !important;
-  border-bottom: 1px solid #3a2618 !important;
+  background: var(--rw-sel) !important;
+  color: var(--rw-sel-fg) !important;
+  border-color: var(--rw-bevel-light) #3a2618 #3a2618 var(--rw-bevel-light) !important;
 }
 
 [data-lw="sidebar-item"][data-active="true"]::before {
-  background: #e5a93c !important;
+  background: var(--lw-accent) !important;
 }
 
-/* Main Stage & Cards */
 [data-lw="main-stage"] {
-  background: #1c1510 !important;
+  background: var(--lw-bg) !important;
 }
 
 [data-lw="hero-header"],
 [data-lw="shelf"],
 [data-lw="plugin-store-card"],
 [data-lw="settings-page"] section {
-  border-top: 1px solid #6b5340 !important;
-  border-left: 1px solid #6b5340 !important;
-  border-right: 1px solid #0e0a07 !important;
-  border-bottom: 1px solid #0e0a07 !important;
-  background: #261d17 !important;
+  border: 1px solid !important;
+  border-color: #6b5340 #0e0a07 #0e0a07 #6b5340 !important;
+  background: var(--lw-surface) !important;
 }
 
-/* Track Rows & Tables */
 [data-lw="track-table"] {
   border: 1px solid #5c4938;
   background: #18120e;
@@ -171,23 +173,18 @@ dialog,
 }
 
 [data-lw="track-row"][data-active="true"] {
-  background: #573316 !important;
-  color: #ffcf6e !important;
+  background: var(--rw-sel) !important;
 }
 
 [data-lw="track-row"][data-active="true"] * {
-  color: #ffcf6e !important;
+  color: var(--rw-sel-fg) !important;
 }
 
-/* Artwork Sunken Walnut Frame */
 [data-lw="artwork"] {
-  border-top: 1px solid #0e0a07;
-  border-left: 1px solid #0e0a07;
-  border-right: 1px solid #7d644e;
-  border-bottom: 1px solid #7d644e;
+  border: 1px solid;
+  border-color: #0e0a07 #7d644e #7d644e #0e0a07;
 }
 
-/* Side Drawers, Dialogs & Popovers — Warm Bronze Win98 Bevel */
 [data-lw="queue-panel"],
 [data-lw="equalizer-panel"],
 [data-lw="canvas-panel"] {
@@ -198,25 +195,654 @@ dialog,
 dialog,
 .lw-popover,
 .lw-tooltip {
-  background: #261d17 !important;
-  border-top: 2px solid #cbb89f !important;
-  border-left: 2px solid #cbb89f !important;
-  border-right: 2px solid #403024 !important;
-  border-bottom: 2px solid #403024 !important;
+  background: var(--lw-surface) !important;
+  border: 2px solid !important;
+  border-color: #cbb89f #403024 #403024 #cbb89f !important;
 }
 
-/* Lyrics Active Highlight */
-[data-lw="lyrics-line"][data-active="true"] {
-  color: #ffcf6e !important;
-  text-shadow: 0 0 10px rgba(229, 169, 60, 0.45);
+/* ---------- Native Now Playing + lyrics (kept native so synced lyrics work) ---------- */
+
+[data-lw="now-playing"] {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.18) 3px),
+    var(--rw-desk) !important;
 }
 
-/* Contained CRT scanlines inside LCD screens only */
-.rw98-lcd {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.24) 3px
-  ) !important;
+[data-lw="now-playing"] [data-lw="artwork"] {
+  border: 2px solid;
+  border-color: var(--rw-bevel-dark) var(--rw-bevel-light) var(--rw-bevel-light) var(--rw-bevel-dark);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Amber LCD ink for every lyric line; the app fades inactive lines itself */
+[data-lw="lyrics-view"] {
+  --lw-lyric-ink: var(--rw-sel-fg) !important;
+}
+
+/* ---------- Bevel primitives ---------- */
+
+.rw-raised {
+  background: var(--rw-chassis);
+  border: 2px solid;
+  border-color: var(--rw-bevel-light) var(--rw-bevel-dark) var(--rw-bevel-dark) var(--rw-bevel-light);
+}
+
+.rw-sunken {
+  background: var(--rw-lcd);
+  border: 2px solid;
+  border-color: var(--rw-bevel-dark) var(--rw-bevel-light) var(--rw-bevel-light) var(--rw-bevel-dark);
+}
+
+.rw-lcd {
+  position: relative;
+  color: var(--rw-amber);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.24) 3px);
+}
+
+.rw-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 24px;
+  min-width: 26px;
+  padding: 0 7px;
+  background: var(--rw-chassis);
+  color: var(--rw-ink);
+  font: 700 11px/1 Consolas, "Lucida Console", monospace;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border: 2px solid;
+  border-color: var(--rw-bevel-light) var(--rw-bevel-dark) var(--rw-bevel-dark) var(--rw-bevel-light);
+}
+
+.rw-btn:hover {
+  background: var(--rw-chassis-hi);
+}
+
+.rw-btn:active,
+.rw-btn[aria-pressed="true"] {
+  border-color: var(--rw-bevel-dark) var(--rw-bevel-light) var(--rw-bevel-light) var(--rw-bevel-dark);
+}
+
+.rw-btn:active {
+  padding-top: 1px;
+}
+
+.rw-btn[aria-pressed="true"] {
+  background: var(--rw-sel);
+  color: var(--rw-sel-fg);
+}
+
+.rw-btn.rw-play[aria-pressed="true"] {
+  background: #a8d69a;
+  color: #1c1208;
+}
+
+.rw-btn.rw-like[aria-pressed="true"],
+.rw-btn.rw-mute[aria-pressed="true"] {
+  background: #7c1e2e;
+  color: #ffd6de;
+}
+
+.rw-btn:disabled {
+  color: #8a7a66;
+  cursor: default;
+}
+
+.rw-btn:focus-visible,
+.rw-slider:focus-visible,
+.rw-clock:focus-visible,
+.rw-pl-row:focus-visible {
+  outline: 1px dotted var(--rw-ink);
+  outline-offset: -4px;
+}
+
+.rw-pl-row:focus-visible,
+.rw-clock:focus-visible {
+  outline-color: var(--rw-amber);
+}
+
+.rw-ico {
+  min-width: 30px;
+  font-size: 12px;
+}
+
+.rw-small {
+  height: 20px;
+  min-width: 22px;
+  padding: 0 6px;
+  font-size: 10px;
+}
+
+.rw-badge {
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid #6b4620;
+  background: #24170c;
+  color: var(--rw-amber);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.rw-badge[hidden] {
+  display: none;
+}
+
+/* ---------- Slider ---------- */
+
+.rw-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.rw-slider-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  box-sizing: border-box;
+  background: var(--rw-lcd-track);
+  pointer-events: none;
+}
+
+.rw-slider-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #9a5a18, var(--rw-amber));
+}
+
+.rw-volume .rw-slider-fill {
+  background: linear-gradient(90deg, #3da854, var(--rw-amber));
+}
+
+.rw-slider-thumb {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 11px;
+  height: 16px;
+  box-sizing: border-box;
+  transform: translateX(-50%);
+}
+
+.rw-slider:hover .rw-slider-thumb,
+.rw-slider[data-dragging] .rw-slider-thumb {
+  background: var(--rw-chassis-hi);
+}
+
+/* ---------- Player bar ---------- */
+
+[data-lw="player-bar"] {
+  position: relative;
+  z-index: 20;
+  container: rwbar / inline-size;
+}
+
+.rw-bar {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-width: 2px 0 0;
+  overflow: hidden;
+  font-family: Consolas, "Lucida Console", monospace;
+  color: var(--rw-ink);
+}
+
+.rw-bar-lcd {
+  flex: 1 1 300px;
+  min-width: 0;
+  height: 62px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+}
+
+.rw-clock {
+  all: unset;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 74px;
+  cursor: pointer;
+}
+
+.rw-status {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--rw-amber-dim);
+}
+
+.rw-bar[data-state="play"] .rw-status {
+  color: var(--rw-green);
+}
+
+.rw-bar[data-state="load"] .rw-status {
+  color: var(--rw-amber);
+  animation: rw-blink 0.8s steps(2) infinite;
+}
+
+.rw-time {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rw-amber);
+  text-shadow: 0 0 8px rgba(255, 191, 87, 0.45);
+}
+
+.rw-bar[data-state="pause"] .rw-time {
+  animation: rw-blink 1.2s steps(2) infinite;
+}
+
+.rw-vis {
+  display: block;
+  background: var(--rw-crt);
+  cursor: pointer;
+}
+
+.rw-bar-vis {
+  flex: none;
+  width: 150px;
+  height: 46px;
+  border: 1px solid var(--rw-lcd-border);
+}
+
+.rw-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rw-title {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rw-amber);
+}
+
+.rw-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--rw-amber-soft);
+}
+
+.rw-artist {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-center {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rw-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rw-seek {
+  width: 100%;
+}
+
+.rw-vol {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rw-mute {
+  min-width: 52px;
+}
+
+.rw-volume {
+  width: 84px;
+}
+
+.rw-volpct {
+  min-width: 38px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Collapse secondary controls instead of clipping them */
+@container rwbar (max-width: 1180px) {
+  .rw-bar .rw-xwide { display: none; }
+}
+
+@container rwbar (max-width: 1040px) {
+  .rw-bar .rw-wide { display: none; }
+  .rw-bar-vis { width: 110px; }
+}
+
+@container rwbar (max-width: 860px) {
+  .rw-bar .rw-opt { display: none; }
+  .rw-volpct { display: none; }
+}
+
+@container rwbar (max-width: 680px) {
+  .rw-bar-vis { display: none; }
+  .rw-volume { width: 60px; }
+}
+
+/* ---------- Retro Deck page ---------- */
+
+.rw-desk {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 18px 32px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.16) 3px),
+    var(--rw-desk);
+  font-family: Consolas, "Lucida Console", monospace;
+  container: rwdeck / inline-size;
+}
+
+.rw-window {
+  width: min(980px, 100%);
+  padding: 3px;
+  box-sizing: border-box;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.48);
+}
+
+.rw-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px 3px 8px;
+  background: var(--rw-title);
+  color: #f4ead8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.rw-titlebar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-titlebar-actions {
+  display: flex;
+  gap: 3px;
+}
+
+.rw-close {
+  margin-left: 4px;
+  font-size: 13px;
+}
+
+.rw-deck-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+}
+
+.rw-deck-left,
+.rw-deck-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rw-art {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.rw-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+
+.rw-art-empty {
+  position: absolute;
+  color: var(--rw-amber);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: none;
+}
+
+.rw-art[data-empty="true"] img {
+  display: none;
+}
+
+.rw-art[data-empty="true"] .rw-art-empty {
+  display: block;
+}
+
+.rw-art[data-empty="loading"] img {
+  opacity: 0;
+}
+
+.rw-playlist {
+  flex: 1;
+  min-height: 160px;
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px 4px;
+}
+
+.rw-pl-head {
+  flex: none;
+  padding: 0 4px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--rw-amber-dim);
+}
+
+.rw-pl-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6b5340 transparent;
+}
+
+.rw-pl-row {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  padding: 2px 4px;
+  font: 11px/1.4 Consolas, "Lucida Console", monospace;
+  color: var(--rw-amber-soft);
+  cursor: pointer;
+}
+
+.rw-pl-row:hover {
+  background: #2a1d12;
+  color: var(--rw-amber);
+}
+
+.rw-pl-row[aria-current="true"] {
+  background: var(--rw-sel);
+  color: var(--rw-sel-fg);
+}
+
+.rw-pl-num {
+  flex: none;
+  color: var(--rw-amber-dim);
+}
+
+.rw-pl-row[aria-current="true"] .rw-pl-num {
+  color: inherit;
+}
+
+.rw-pl-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-pl-dur {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-pl-empty {
+  padding: 4px;
+  font-size: 11px;
+  color: var(--rw-amber-dim);
+}
+
+.rw-deck-lcd {
+  padding: 12px 14px;
+}
+
+.rw-deck-title {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 10px rgba(255, 191, 87, 0.35);
+}
+
+.rw-deck-artist {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--rw-amber-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-deck-info {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rw-deck-clock {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-deck-viswrap {
+  position: relative;
+  background: var(--rw-crt);
+}
+
+.rw-deck-vis {
+  width: 100%;
+  height: 168px;
+}
+
+.rw-mode {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.rw-deck-seek {
+  height: 24px;
+}
+
+.rw-deck-seek .rw-slider-track {
+  height: 14px;
+}
+
+.rw-deck-seek .rw-slider-thumb {
+  height: 18px;
+}
+
+.rw-deck-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.rw-sep {
+  width: 2px;
+  height: 20px;
+  margin: 0 4px;
+  border-left: 1px solid var(--rw-bevel-dark);
+  border-right: 1px solid var(--rw-bevel-light);
+}
+
+@container rwdeck (max-width: 720px) {
+  .rw-deck-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rw-art {
+    max-width: 260px;
+  }
+}
+
+@keyframes rw-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-bar[data-state] .rw-status,
+  .rw-bar[data-state] .rw-time {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion] .rw-bar .rw-status,
+:root[data-reduced-motion] .rw-bar .rw-time {
+  animation: none;
 }
