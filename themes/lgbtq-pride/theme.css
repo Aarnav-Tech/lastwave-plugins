@@ -1,0 +1,333 @@
+/* LGBTQ+ Theme v2 for LastWave (apiVersion: 1)
+ *
+ * Rainbow everywhere: chrome (title bar, sidebar, player bar) is painted with the full
+ * pride flag, the page glows with it, headings, icons, lyrics, rows, sliders and buttons
+ * cycle through it.
+ * Legibility rule: wherever text sits on the flag, a dark scrim keeps it readable
+ * (white >= 7.7:1, secondary >= 5.2:1 on the brightest stripe); coloured text uses pastel
+ * stripes on the dark base (>= 8.8:1). Everything passes WCAG AA.
+ */
+
+:root {
+  /* Flag stripes (fills, strips, glows) */
+  --pride-red: #ff4d5e;
+  --pride-orange: #ff9a3c;
+  --pride-yellow: #ffe14d;
+  --pride-green: #3ddc84;
+  --pride-blue: #4d9bff;
+  --pride-violet: #b77bff;
+
+  /* Pastel stripes for TEXT on dark (contrast 8-15:1 on --lw-bg) */
+  --pride-ink-red: #ff8f99;
+  --pride-ink-orange: #ffbd7a;
+  --pride-ink-yellow: #ffe98a;
+  --pride-ink-green: #85f0b4;
+  --pride-ink-blue: #93c3ff;
+  --pride-ink-violet: #d6b3ff;
+
+  --pride: linear-gradient(90deg, var(--pride-red), var(--pride-orange), var(--pride-yellow), var(--pride-green), var(--pride-blue), var(--pride-violet));
+  --pride-v: linear-gradient(180deg, var(--pride-red), var(--pride-orange), var(--pride-yellow), var(--pride-green), var(--pride-blue), var(--pride-violet));
+  --pride-ink: linear-gradient(90deg, var(--pride-ink-red), var(--pride-ink-orange), var(--pride-ink-yellow), var(--pride-ink-green), var(--pride-ink-blue), var(--pride-ink-violet));
+  /* Dark scrim laid over the flag where text sits on it */
+  --pride-scrim: linear-gradient(rgba(12, 9, 18, 0.66), rgba(12, 9, 18, 0.66));
+
+  --lw-bg: #100e15;
+  --lw-bg-deep: #0b0a0f;
+  --lw-bg-base: #100e15;
+  --lw-surface: rgba(28, 23, 38, 0.86);
+  --lw-surface-raised: #211c2b;
+  --lw-bg-elevated: #211c2b;
+  --lw-surface-hover: #2a2436;
+  --lw-surface-overlay: #2e283a;
+
+  --lw-panel-translucent: rgba(20, 17, 27, 0.96);
+  --lw-dock-translucent: rgba(16, 14, 21, 0.97);
+  --lw-rail-translucent: rgba(14, 12, 19, 0.94);
+
+  --lw-outline: rgba(255, 255, 255, 0.14);
+  --lw-outline-soft: rgba(255, 255, 255, 0.08);
+  --lw-outline-subtle: rgba(255, 255, 255, 0.06);
+  --lw-divider: rgba(255, 255, 255, 0.09);
+
+  --lw-text-primary: #ffffff;
+  --lw-text-secondary: #d9d2e6;
+  --lw-text-tertiary: #a79fb8;
+
+  --lw-accent: #c39bff;
+  --lw-accent-subtle: rgba(195, 155, 255, 0.18);
+  --lw-on-accent: #140b20;
+  --lw-focus-ring: #ffe14d;
+
+  --lw-wash-hover: rgba(255, 255, 255, 0.07);
+  --lw-wash-pressed: rgba(255, 255, 255, 0.12);
+  --lw-scrollbar-thumb: rgba(255, 255, 255, 0.3);
+
+  --lw-success: #3ddc84;
+  --lw-warn: #ffb347;
+  --lw-warning: #ffb347;
+  --lw-danger: #ff5d6c;
+
+  --lw-shadow-lift: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --lw-shadow-artwork: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --lw-shadow-flyout: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --lw-shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+::selection {
+  background: rgba(183, 123, 255, 0.45);
+  color: #fff;
+}
+
+/* ---------- Whole-window rainbow glow ---------- */
+
+[data-lw="app-shell"] {
+  background:
+    radial-gradient(ellipse 60% 45% at 0% 0%, rgba(255, 77, 94, 0.26), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 38% 0%, rgba(255, 154, 60, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 72% 0%, rgba(255, 225, 77, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 100% 35%, rgba(61, 220, 132, 0.18), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 100% 100%, rgba(77, 155, 255, 0.24), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 0% 100%, rgba(183, 123, 255, 0.26), transparent 70%),
+    var(--lw-bg) !important;
+}
+
+[data-lw="main-stage"] {
+  background: transparent !important;
+}
+
+/* ---------- Title bar: full flag under a scrim ---------- */
+
+[data-lw="title-bar"] {
+  background: var(--pride-scrim), var(--pride) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-lw="title-bar"] > * {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+[data-lw="title-bar"] button {
+  color: #fff !important;
+}
+
+[data-lw="title-bar"] input {
+  background: rgba(10, 8, 14, 0.78) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+[data-lw="title-bar"] input::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ---------- Sidebar: vertical flag under a scrim, icons cycle the rainbow ---------- */
+
+[data-lw="sidebar"] {
+  background:
+    linear-gradient(rgba(12, 9, 18, 0.74), rgba(12, 9, 18, 0.74)),
+    var(--pride-v) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-lw="sidebar-item"] {
+  color: #fff !important;
+}
+
+[data-lw="sidebar-item"]:nth-of-type(6n + 1) svg { color: var(--pride-ink-red); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 2) svg { color: var(--pride-ink-orange); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 3) svg { color: var(--pride-ink-yellow); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 4) svg { color: var(--pride-ink-green); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 5) svg { color: var(--pride-ink-blue); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 6) svg { color: var(--pride-ink-violet); }
+
+/* Mask-rendered icons (icon packs) follow currentColor via background */
+[data-lw="sidebar-item"]:nth-of-type(6n + 1) .rail-icon { color: var(--pride-ink-red); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 2) .rail-icon { color: var(--pride-ink-orange); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 3) .rail-icon { color: var(--pride-ink-yellow); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 4) .rail-icon { color: var(--pride-ink-green); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 5) .rail-icon { color: var(--pride-ink-blue); }
+[data-lw="sidebar-item"]:nth-of-type(6n + 6) .rail-icon { color: var(--pride-ink-violet); }
+
+[data-lw="sidebar-item"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+[data-lw="sidebar-item"]::before {
+  background: var(--pride-v) !important;
+}
+
+/* ---------- Player bar: flag under a scrim, rainbow seek bar ---------- */
+
+[data-lw="player-bar"] {
+  border-top: 0 !important;
+}
+
+[data-lw="player-bar"] > .dock-backdrop {
+  background:
+    linear-gradient(rgba(12, 9, 18, 0.7), rgba(12, 9, 18, 0.7)),
+    var(--pride) !important;
+}
+
+[data-lw="player-bar"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--pride);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-lw="player-seekbar"] .dock-slider-fill {
+  background: var(--pride) !important;
+}
+
+[data-lw="player-seekbar"] .dock-slider-thumb {
+  background: #fff !important;
+  box-shadow: 0 0 0 2px rgba(183, 123, 255, 0.7);
+}
+
+/* ---------- Page content ---------- */
+
+/* Page titles in rainbow (large bold text, pastel stripes on dark) */
+[data-lw="hero-header"] h1,
+[data-lw="main-stage"] h1 {
+  background: var(--pride-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-lw="hero-header"] {
+  position: relative;
+}
+
+[data-lw="hero-header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--pride);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Shelf headings cycle through the stripes */
+[data-lw="shelf"]:nth-of-type(6n + 1) h2 { color: var(--pride-ink-red) !important; }
+[data-lw="shelf"]:nth-of-type(6n + 2) h2 { color: var(--pride-ink-orange) !important; }
+[data-lw="shelf"]:nth-of-type(6n + 3) h2 { color: var(--pride-ink-yellow) !important; }
+[data-lw="shelf"]:nth-of-type(6n + 4) h2 { color: var(--pride-ink-green) !important; }
+[data-lw="shelf"]:nth-of-type(6n + 5) h2 { color: var(--pride-ink-blue) !important; }
+[data-lw="shelf"]:nth-of-type(6n + 6) h2 { color: var(--pride-ink-violet) !important; }
+
+/* Primary buttons: flag fill with dark text (>= 5.9:1 on every stripe) */
+[class*="bg-[var(--lw-accent)]"] {
+  background: var(--pride) !important;
+  color: var(--lw-on-accent) !important;
+}
+
+/* Track rows: each row gets its stripe on the left edge; the playing row gets the full flag */
+[data-lw="track-row"] {
+  box-shadow: inset 3px 0 0 var(--row-stripe, transparent);
+}
+
+[data-lw="track-row"]:nth-of-type(6n + 1) { --row-stripe: rgba(255, 77, 94, 0.75); }
+[data-lw="track-row"]:nth-of-type(6n + 2) { --row-stripe: rgba(255, 154, 60, 0.75); }
+[data-lw="track-row"]:nth-of-type(6n + 3) { --row-stripe: rgba(255, 225, 77, 0.75); }
+[data-lw="track-row"]:nth-of-type(6n + 4) { --row-stripe: rgba(61, 220, 132, 0.75); }
+[data-lw="track-row"]:nth-of-type(6n + 5) { --row-stripe: rgba(77, 155, 255, 0.75); }
+[data-lw="track-row"]:nth-of-type(6n + 6) { --row-stripe: rgba(183, 123, 255, 0.75); }
+
+[data-lw="track-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-lw="track-row"][data-active="true"] {
+  background:
+    var(--pride-v) left / 4px 100% no-repeat,
+    linear-gradient(90deg, rgba(255, 77, 94, 0.16), rgba(255, 225, 77, 0.1), rgba(77, 155, 255, 0.16), rgba(183, 123, 255, 0.18)) !important;
+  box-shadow: none;
+}
+
+/* Artwork: subtle edge + depth so covers pop off the glowing background */
+[data-lw="artwork"] {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Drawers, dialogs, popovers: opaque dark with a flag strip on top */
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  background: var(--lw-panel-translucent) !important;
+  border-left: 0 !important;
+  position: relative;
+}
+
+[data-lw="queue-panel"]::before,
+[data-lw="equalizer-panel"]::before,
+[data-lw="canvas-panel"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--pride-v);
+  pointer-events: none;
+  z-index: 2;
+}
+
+dialog,
+.lw-popover {
+  background: var(--pride) top / 100% 3px no-repeat, var(--lw-surface-raised) !important;
+  border: 1px solid var(--lw-outline) !important;
+  color: var(--lw-text-primary);
+}
+
+.lw-tooltip {
+  background: #211c2b !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Overlay scrollbar thumb in rainbow */
+.lw-overlay-thumb {
+  background: var(--pride-v) !important;
+}
+
+/* ---------- Now Playing & lyrics ---------- */
+
+[data-lw="now-playing"] [data-lw="artwork"] {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.1),
+    -18px -14px 50px -10px rgba(255, 77, 94, 0.55),
+    18px -14px 50px -10px rgba(255, 225, 77, 0.45),
+    18px 16px 50px -10px rgba(77, 155, 255, 0.55),
+    -18px 16px 50px -10px rgba(183, 123, 255, 0.55) !important;
+}
+
+/* Every lyric line takes the next stripe (bright pastel ink on dark = readable) */
+[data-lw="lyrics-line"]:nth-child(6n + 1) { --lw-lyric-ink: var(--pride-ink-red); }
+[data-lw="lyrics-line"]:nth-child(6n + 2) { --lw-lyric-ink: var(--pride-ink-orange); }
+[data-lw="lyrics-line"]:nth-child(6n + 3) { --lw-lyric-ink: var(--pride-ink-yellow); }
+[data-lw="lyrics-line"]:nth-child(6n + 4) { --lw-lyric-ink: var(--pride-ink-green); }
+[data-lw="lyrics-line"]:nth-child(6n + 5) { --lw-lyric-ink: var(--pride-ink-blue); }
+[data-lw="lyrics-line"]:nth-child(6n + 6) { --lw-lyric-ink: var(--pride-ink-violet); }
+
+/* ---------- Focus ---------- */
+
+:focus-visible {
+  outline-color: var(--lw-focus-ring) !important;
+}

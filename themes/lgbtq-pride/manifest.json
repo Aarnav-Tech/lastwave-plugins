@@ -1,0 +1,18 @@
+{
+  "id": "lgbtq-pride",
+  "name": "LGBTQ+ Theme",
+  "type": "theme",
+  "version": "2.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "Full pride rainbow across the whole app (title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows, buttons) with every text colour passing WCAG AA contrast.",
+  "tags": ["pride", "lgbtq", "rainbow", "dark", "colorful", "accessible"],
+  "previews": [],
+  "swatch": ["#100e15", "#1f1b28", "#c39bff", "#ffe14d"],
+  "updatedAt": "2026-11-29",
+  "entry": "theme.css"
+}
