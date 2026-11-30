@@ -249,8 +249,12 @@ const slider = ({ label, cls = '', onScrub, onCommit, step = 0.02 }) => {
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
     window.removeEventListener('pointercancel', cancel);
-    safe(() => onScrub?.(ratio, false))();
-    if (commit) safe(() => onCommit?.(ratio))();
+    window.removeEventListener('blur', cancel);
+    // Keep the released value: ending the scrub refreshes the bar, which repaints `ratio` back
+    // to the old playback position before the commit would read it.
+    const value = ratio;
+    safe(() => onScrub?.(value, false))();
+    if (commit) safe(() => onCommit?.(value))();
   };
   const move = (e) => {
     if (!dragging) return;
@@ -272,10 +276,20 @@ const slider = ({ label, cls = '', onScrub, onCommit, step = 0.02 }) => {
     hit.setAttribute('data-dragging', '');
     paint(fromEvent(e));
     safe(() => onScrub?.(ratio, true))();
+    // Capture the pointer: without it a release outside the window never reaches us, the drag
+    // stays stuck on, and the bar stops tracking playback until reload.
+    try {
+      hit.setPointerCapture(e.pointerId);
+    } catch {
+      // Older hosts: window listeners below still cover releases inside the window.
+    }
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
+    window.addEventListener('blur', cancel);
   });
+  // Capture lost (window lost focus, element detached, OS took the pointer): abandon the drag.
+  hit.addEventListener('lostpointercapture', () => cancel());
   hit.addEventListener('keydown', (e) => {
     const map = { ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step, PageDown: -0.1, PageUp: 0.1 };
     let next = null;
