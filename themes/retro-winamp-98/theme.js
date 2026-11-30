@@ -191,13 +191,22 @@ const btn = (label, title, onClick, cls = '', icon = '') => {
   return b;
 };
 
+// Same rules as the app's dock badge: ATMOS / HI-RES / LOSSLESS first, then the real stream
+// details. Fields stay 0/'' until the host has resolved the stream, so nothing is guessed.
 const trackSpec = (t) => {
   if (!t) return '';
+  const codec = String(t.codec || '').toUpperCase();
+  const tier = t.qualityTier;
+  let badge = '';
+  if (tier === 'atmos' || codec.includes('ATMOS')) badge = 'ATMOS';
+  else if (tier === 'hiRes96' || tier === 'hiRes192' || t.bitDepth >= 24 || t.sampleRateHz > 48000) badge = 'HI-RES';
+  else if (tier === 'cdFlac' || codec === 'FLAC' || codec === 'ALAC') badge = 'LOSSLESS';
   const parts = [];
-  if (t.codec) parts.push(String(t.codec).toUpperCase());
+  if (badge) parts.push(badge);
+  if (codec) parts.push(codec);
   if (t.bitDepth > 0) parts.push(`${t.bitDepth}-BIT`);
   if (t.sampleRateHz > 0) parts.push(`${+(t.sampleRateHz / 1000).toFixed(1)}KHZ`);
-  else if (t.bitrateKbps > 0) parts.push(`${t.bitrateKbps}KBPS`);
+  if (!badge && t.bitrateKbps > 0) parts.push(`${t.bitrateKbps}KBPS`);
   return parts.join(' · ');
 };
 
