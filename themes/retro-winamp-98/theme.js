@@ -7,10 +7,13 @@
 //  - The native Now Playing view is NOT overridden, so synced lyrics keep working;
 //    theme.css restyles it instead.
 //  - 16px pixel icon pack.
-//  - Options (saved per install): skin, visualizer style/bars/peaks/falloff/fps, CRT scanlines,
+//  - Skin = the theme variant picked in the Store (older hosts: in OPTIONS).
+//  - Options (saved per install): visualizer style/bars/peaks/falloff/fps, CRT scanlines,
 //    glow, font, which player-bar buttons show, deck artwork/playlist.
 
 const DECK_ROUTE = '/app/retro-deck';
+// Hosts with Store variants pick the skin there (LastWave.theme); older hosts keep the OPTIONS picker.
+const HOST_VARIANTS = typeof LastWave.theme?.getVariant === 'function';
 const LYRICS_ROUTE = '/now-playing';
 const store = LastWave.storage(pluginId);
 
@@ -802,7 +805,7 @@ const buildOptions = () => {
   };
 
   const look = group('LOOK');
-  add(look, choiceRow('SKIN', SKINS, () => s().skin, (v) => settings.set({ skin: v })));
+  if (!HOST_VARIANTS) add(look, choiceRow('SKIN', SKINS, () => s().skin, (v) => settings.set({ skin: v })));
   add(
     look,
     choiceRow(
@@ -1211,12 +1214,19 @@ const ICONS = {
 
 // ---------- register ----------
 
+// The Store's variant is the skin; follow it now and whenever it changes.
+const followVariant = (v) => {
+  if (v && SKINS.some((sk) => sk.value === v) && settings.get().skin !== v) settings.set({ skin: v });
+};
+if (HOST_VARIANTS) followVariant(LastWave.theme.getVariant());
+
 // Root attributes first, so visualizers reading skin colours on a change see the new skin.
 applyRoot(settings.get());
 const offRoot = settings.onChange(applyRoot);
 
 // Each registration is isolated: an older app missing one API still gets the rest.
 const offs = [offRoot];
+if (HOST_VARIANTS) offs.push(LastWave.theme.onVariantChange(followVariant));
 const register = (label, fn) => {
   try {
     const off = fn();
