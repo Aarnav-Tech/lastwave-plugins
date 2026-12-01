@@ -806,7 +806,7 @@ Player: `player-bar`, `player-controls`, `player-seekbar`, `immersive-player-doc
 
 Now Playing: `now-playing`, `ambient-stage`, `glass-stage`, `lyrics-view`, `lyrics-line` (`data-active`)
 
-Statistics: `stats-page`, `stats-card` (`data-card`), `stats-tile` (`data-tile`), `stats-tile-value`, `stats-rank` (`data-rank`, `data-kind`), `stats-rank-bar`, `stats-bar` (`.empty`, `.today`, `.selected`), `stats-heat-cell`, `stats-cal-cell` (`data-level` 0–4), `stats-persona` (`data-persona`, `data-lead`), `stats-persona-meter`
+Statistics: `stats-page`, `stats-card` (`data-card`), `stats-tile` (`data-tile`), `stats-tile-value`, `stats-rank` (`data-rank`, `data-kind`), `stats-rank-bar`, `stats-bar` (`.empty`, `.today`, `.selected`), `stats-heat-cell`, `stats-cal-cell` (`data-level` 0–4), `stats-persona` (`data-persona`, `data-lead`), `stats-persona-meter`, `stats-genre` (`data-rank`, `data-genre`, `data-other` on the Other bucket), `stats-genre-bar` (`.other`), `stats-genre-hero`
 
 Store: `plugin-store-header`, `plugin-store-card`, `plugin-detail-view`
 
