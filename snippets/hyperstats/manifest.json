@@ -2,17 +2,17 @@
   "id": "hyperstats",
   "name": "Hyperstats",
   "type": "snippet",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "apiVersion": 1,
   "minAppVersion": "2.6.0",
   "author": {
     "name": "Clash Projects Community",
     "github": "Clash-Projects"
   },
-  "description": "Gives Statistics a calm, professional dashboard look: flat cards with hairline borders, quiet icon chips, clean tabular numbers, plain rank numbers and single-accent bars. No glow, gradients or animation.",
+  "description": "Turns Statistics into a premium editorial dashboard: a soft accent-lit backdrop, frosted cards with fine gradient edges, big tabular numbers, an accent podium for your top three, gradient charts and a highlighted lead personality. Follows your accent; no neon or looping motion.",
   "tags": ["statistics", "dashboard", "glow", "animated", "professional"],
   "previews": [],
   "swatch": ["#0b0f1e", "#7c5cff", "#3ee6ff"],
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "entry": "snippet.css"
 }
