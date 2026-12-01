@@ -2,7 +2,8 @@
    Hooks (LastWave 2.6+): stats-page, stats-card[data-card], stats-tile[data-tile],
    stats-tile-value, stats-rank[data-rank][data-kind], stats-rank-bar, stats-bar,
    stats-heat-cell, stats-cal-cell[data-level], stats-persona[data-persona][data-lead],
-   stats-persona-meter. Everything follows your accent (--lw-accent); no neon, no looping motion. */
+   stats-persona-meter, stats-genre[data-rank][data-genre][data-other], stats-genre-bar,
+   stats-genre-hero. Everything follows your accent (--lw-accent); no neon, no looping motion. */
 
 [data-lw="stats-page"] {
   --hs-a: var(--lw-accent, #7c5cff);
@@ -166,6 +167,30 @@
   background: linear-gradient(90deg, color-mix(in srgb, var(--hs-a) 55%, transparent), var(--hs-a)) !important;
 }
 
+/* ── Genres: the same podium language as the rankings ───────────────────────────── */
+[data-lw="stats-page"] [data-lw="stats-genre"] {
+  border-radius: 12px !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-genre"][data-rank="1"]:not([data-other]) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-a) 11%, transparent), transparent 80%) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-genre-bar"]:not(.other) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-a) 55%, transparent), var(--hs-a)) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-genre-hero"] {
+  border: 1px solid transparent !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hs-a) 22%, transparent), transparent 60%) padding-box,
+    linear-gradient(var(--hs-glass), var(--hs-glass)) padding-box,
+    linear-gradient(160deg, var(--hs-edge-hi), var(--hs-edge-lo) 55%, color-mix(in srgb, var(--hs-a) 22%, transparent)) border-box !important;
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--hs-shadow) !important;
+}
+
 /* ── Activity chart: gradient columns, crisp rounded tops ──────────────────────── */
 [data-lw="stats-page"] [data-lw="stats-bar"]:not(.empty) {
   border-radius: 5px 5px 2px 2px !important;
@@ -201,11 +226,11 @@
 
 /* ── Calm when asked ───────────────────────────────────────────────────────────── */
 :root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-card"],
-:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-tile"] {
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-tile"],
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-genre-hero"] {
   backdrop-filter: none;
 }
 
-:root[data-reduced-motion] [data-lw="stats-page"] *,
 :root[data-performance="true"] [data-lw="stats-page"] * {
   transition: none !important;
 }
