@@ -523,14 +523,14 @@
       "id": "hyperstats",
       "name": "Hyperstats",
       "type": "snippet",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "apiVersion": 1,
       "minAppVersion": "2.6.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
       },
-      "description": "Turns Statistics into a glowing dashboard: aurora backdrop, gradient numbers with a light sweep, gold/silver/bronze podiums, shimmering rank bars, bars that grow in, glowing heatmaps and a holographic lead personality badge.",
+      "description": "Turns Statistics into a neon command deck: a big aurora backdrop, neon-framed glass cards, a different colour for every tile with huge glowing numbers, medal badges and a gold champion row, thick flowing rank bars, neon chart columns, a recoloured listening calendar and holographic personality cards.",
       "tags": [
         "statistics",
         "dashboard",

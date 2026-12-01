@@ -1,65 +1,148 @@
-/* Hyperstats: Statistics as a glowing dashboard.
+/* Hyperstats 2: Statistics as a neon command deck.
    Hooks (LastWave 2.6+): stats-page, stats-card[data-card], stats-tile[data-tile],
    stats-tile-value, stats-rank[data-rank][data-kind], stats-rank-bar, stats-bar,
    stats-heat-cell, stats-cal-cell[data-level], stats-persona[data-persona][data-lead],
-   stats-persona-meter. Everything follows your accent (--lw-accent); the second hue is
-   --hs-hue-2 below. */
+   stats-persona-meter. Colours follow your accent (--lw-accent) plus the hues below. */
 
 [data-lw="stats-page"] {
-  --hs-hue-1: var(--lw-accent, #7c5cff);
-  --hs-hue-2: #3ee6ff;
-  --hs-gold: #ffd166;
-  --hs-silver: #d6deeb;
-  --hs-bronze: #e0995e;
-  --hs-glow: color-mix(in srgb, var(--hs-hue-1) 55%, transparent);
+  --hs-1: var(--lw-accent, #7c5cff);
+  --hs-2: #22d3ee;
+  --hs-3: #f472b6;
+  --hs-4: #fbbf24;
+  --hs-5: #34d399;
+  --hs-6: #818cf8;
+  --hs-gold: #ffcf5a;
+  --hs-silver: #dbe4f0;
+  --hs-bronze: #ec9a5b;
+  --hs-glass: rgba(12, 14, 26, 0.62);
+  --hs-ink: #fff;
   position: relative;
   isolation: isolate;
 }
 
-/* Aurora wash behind the whole page, drifting slowly. */
+:root[data-theme="light"] [data-lw="stats-page"] {
+  --hs-glass: rgba(255, 255, 255, 0.72);
+  --hs-ink: #111;
+}
+
+/* ── Backdrop: a big neon aurora over a faint dot grid ─────────────────────────── */
 [data-lw="stats-page"]::before {
   content: "";
   position: absolute;
-  inset: -40px -24px auto;
-  height: 520px;
-  z-index: -1;
+  inset: -22px 0 0;
+  z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(40% 60% at 15% 20%, color-mix(in srgb, var(--hs-hue-1) 26%, transparent), transparent 70%),
-    radial-gradient(35% 55% at 85% 10%, color-mix(in srgb, var(--hs-hue-2) 18%, transparent), transparent 70%),
-    radial-gradient(30% 50% at 55% 60%, color-mix(in srgb, #b46bff 14%, transparent), transparent 70%);
-  filter: blur(8px);
-  animation: hs-aurora 18s ease-in-out infinite alternate;
+    radial-gradient(900px 520px at 8% 0%, color-mix(in srgb, var(--hs-1) 55%, transparent), transparent 65%),
+    radial-gradient(700px 480px at 92% 4%, color-mix(in srgb, var(--hs-2) 40%, transparent), transparent 65%),
+    radial-gradient(800px 600px at 50% 45%, color-mix(in srgb, var(--hs-3) 22%, transparent), transparent 70%),
+    radial-gradient(900px 700px at 10% 90%, color-mix(in srgb, var(--hs-6) 28%, transparent), transparent 70%);
+  animation: hs-aurora 16s ease-in-out infinite alternate;
+}
+
+[data-lw="stats-page"]::after {
+  content: "";
+  position: absolute;
+  inset: -22px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000, transparent 70%);
+}
+
+:root[data-theme="light"] [data-lw="stats-page"]::after {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1.5px);
 }
 
 @keyframes hs-aurora {
-  from { transform: translate3d(-2%, 0, 0) scale(1); }
-  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+  0% { filter: hue-rotate(0deg); transform: translate3d(0, 0, 0); }
+  100% { filter: hue-rotate(35deg); transform: translate3d(0, 24px, 0); }
 }
 
-/* Cards: glass that lights up in the accent on hover. */
+/* ── Title ─────────────────────────────────────────────────────────────────────── */
+[data-lw="stats-page"] > header h1 {
+  font-size: 40px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1.4px !important;
+  background: linear-gradient(90deg, var(--hs-ink), color-mix(in srgb, var(--hs-1) 75%, var(--hs-ink)) 45%, var(--hs-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--hs-1) 55%, transparent));
+}
+
+/* ── Cards: thick glass with a gradient neon frame ─────────────────────────────── */
 [data-lw="stats-page"] [data-lw="stats-card"],
 [data-lw="stats-page"] [data-lw="stats-tile"] {
-  border-color: color-mix(in srgb, var(--hs-hue-1) 18%, transparent) !important;
+  --hs-edge: var(--hs-1);
+  border: 1.5px solid transparent !important;
+  border-radius: 20px !important;
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--hs-hue-1) 9%, transparent), transparent 55%),
-    color-mix(in srgb, var(--lw-surface, #161616) 82%, transparent) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+    linear-gradient(var(--hs-glass), var(--hs-glass)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--hs-edge) 85%, transparent), rgba(255, 255, 255, 0.06) 45%, color-mix(in srgb, var(--hs-2) 60%, transparent)) border-box !important;
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    0 18px 50px -12px rgba(0, 0, 0, 0.55),
+    0 0 40px -14px color-mix(in srgb, var(--hs-edge) 80%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-card"] {
+  padding: 20px !important;
 }
 
 [data-lw="stats-page"] [data-lw="stats-card"]:hover,
 [data-lw="stats-page"] [data-lw="stats-tile"]:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--hs-hue-1) 45%, transparent) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--hs-hue-1) 25%, transparent),
-    0 0 28px -6px var(--hs-glow);
+  transform: translateY(-3px);
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.6),
+    0 0 60px -10px color-mix(in srgb, var(--hs-edge) 95%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Metric tiles: gradient numbers with a slow light sweep across the tile. */
+/* Card header: filled neon icon chip and a bigger title. */
+[data-lw="stats-page"] [data-lw="stats-card"] > div:first-child > span:first-child,
+[data-lw="stats-page"] [data-lw="stats-tile"] > div:first-child > span:first-child {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--hs-edge), color-mix(in srgb, var(--hs-edge) 45%, var(--hs-2))) !important;
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--hs-edge) 90%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-lw="stats-page"] [data-lw="stats-card"] h2 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px;
+}
+
+/* ── Metric tiles: each its own colour, huge glowing numbers, light sweep ──────── */
 [data-lw="stats-page"] [data-lw="stats-tile"] {
   position: relative;
   overflow: hidden;
+  padding: 20px 22px !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6n + 2) { --hs-edge: var(--hs-2); }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6n + 3) { --hs-edge: var(--hs-3); }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6n + 4) { --hs-edge: var(--hs-4); }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6n + 5) { --hs-edge: var(--hs-5); }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6n + 6) { --hs-edge: var(--hs-6); }
+
+/* Corner bloom in the tile's colour. */
+[data-lw="stats-page"] [data-lw="stats-tile"]::before {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hs-edge) 55%, transparent), transparent 70%);
 }
 
 [data-lw="stats-page"] [data-lw="stats-tile"]::after {
@@ -67,155 +150,192 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.12) 50%, transparent 62%);
   transform: translateX(-120%);
-  animation: hs-sweep 7s ease-in-out infinite;
+  animation: hs-sweep 6s ease-in-out infinite;
 }
 
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(2)::after { animation-delay: 0.6s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(3)::after { animation-delay: 1.2s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(4)::after { animation-delay: 1.8s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(5)::after { animation-delay: 2.4s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6)::after { animation-delay: 3s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(7)::after { animation-delay: 3.6s; }
-[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(8)::after { animation-delay: 4.2s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(2)::after { animation-delay: 0.5s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(3)::after { animation-delay: 1s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(4)::after { animation-delay: 1.5s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(5)::after { animation-delay: 2s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6)::after { animation-delay: 2.5s; }
 
 @keyframes hs-sweep {
-  0%, 60% { transform: translateX(-120%); }
+  0%, 55% { transform: translateX(-120%); }
   100% { transform: translateX(120%); }
 }
 
 [data-lw="stats-page"] [data-lw="stats-tile-value"] {
-  background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--hs-hue-1) 70%, #fff) 55%, var(--hs-hue-2) 100%);
+  position: relative;
+  font-size: 40px !important;
+  font-weight: 800 !important;
+  letter-spacing: -1.5px !important;
+  line-height: 1.05 !important;
+  background: linear-gradient(180deg, var(--hs-ink) 20%, color-mix(in srgb, var(--hs-edge) 85%, var(--hs-ink)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--hs-hue-1) 35%, transparent));
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--hs-edge) 70%, transparent));
 }
 
-:root[data-theme="light"] [data-lw="stats-page"] [data-lw="stats-tile-value"] {
-  background: linear-gradient(90deg, #1b1a19 0%, color-mix(in srgb, var(--hs-hue-1) 80%, #000) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: none;
-}
-
-/* Rankings: podium colours for the top three, a medal rail on the left. */
+/* ── Rankings: medal badges, a champion row and thick neon share bars ─────────── */
 [data-lw="stats-page"] [data-lw="stats-rank"] {
   position: relative;
+  border-radius: 14px !important;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
 }
 
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"],
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"],
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] {
-  --hs-medal: var(--hs-gold);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-medal) 13%, transparent), transparent 60%);
+[data-lw="stats-page"] [data-lw="stats-rank"]:hover {
+  transform: translateX(4px);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-1) 22%, transparent), transparent 75%) !important;
 }
 
+[data-lw="stats-page"] [data-lw="stats-rank"] > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 28px !important;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: var(--lw-text-secondary) !important;
+  background: color-mix(in srgb, var(--hs-ink) 8%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] { --hs-medal: var(--hs-gold); }
 [data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"] { --hs-medal: var(--hs-silver); }
 [data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] { --hs-medal: var(--hs-bronze); }
 
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"]::before,
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"]::before,
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--hs-medal);
-  box-shadow: 0 0 10px var(--hs-medal);
+[data-lw="stats-page"] [data-lw="stats-rank"]:is([data-rank="1"], [data-rank="2"], [data-rank="3"]) > span:first-child {
+  color: #1a1206 !important;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--hs-medal) 55%, color-mix(in srgb, var(--hs-medal) 60%, #000));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--hs-medal) 70%, transparent);
 }
 
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] > span:first-child,
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"] > span:first-child,
-[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] > span:first-child {
-  color: var(--hs-medal) !important;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--hs-medal) 70%, transparent);
+/* #1 of every list: a gold champion strip. */
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-gold) 24%, transparent), color-mix(in srgb, var(--hs-gold) 4%, transparent) 70%) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 40%, transparent), 0 0 30px -10px var(--hs-gold);
 }
 
 [data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] [data-lw="artwork"] {
-  box-shadow: 0 0 0 2px var(--hs-gold), 0 0 16px color-mix(in srgb, var(--hs-gold) 55%, transparent);
+  box-shadow: 0 0 0 2px var(--hs-gold), 0 0 22px color-mix(in srgb, var(--hs-gold) 70%, transparent);
 }
 
-/* Share bars: accent to cyan, with a shimmer running along them. */
+[data-lw="stats-page"] div:has(> [data-lw="stats-rank-bar"]) {
+  height: 6px !important;
+  margin-top: 6px !important;
+  background: color-mix(in srgb, var(--hs-ink) 10%, transparent) !important;
+}
+
 [data-lw="stats-page"] [data-lw="stats-rank-bar"],
 [data-lw="stats-page"] [data-lw="stats-persona-meter"] {
-  background: linear-gradient(90deg, var(--hs-hue-1), #b46bff, var(--hs-hue-2), var(--hs-hue-1)) !important;
+  background: linear-gradient(90deg, var(--hs-1), var(--hs-3), var(--hs-2), var(--hs-1)) !important;
   background-size: 300% 100% !important;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--hs-hue-1) 60%, transparent);
-  animation: hs-flow 5s linear infinite;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--hs-1) 80%, transparent);
+  animation: hs-flow 4s linear infinite;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] [data-lw="stats-rank-bar"] {
+  background: linear-gradient(90deg, #b8860b, var(--hs-gold), #fff3c4, var(--hs-gold), #b8860b) !important;
+  background-size: 300% 100% !important;
+  box-shadow: 0 0 12px var(--hs-gold);
 }
 
 @keyframes hs-flow {
   to { background-position: 300% 0; }
 }
 
-/* Activity chart: bars grow in one after another and glow on hover. */
+/* ── Activity chart: neon columns that grow in ─────────────────────────────────── */
 [data-lw="stats-page"] [data-lw="stats-bar"] {
-  background: linear-gradient(180deg, var(--hs-hue-2), var(--hs-hue-1)) !important;
+  border-radius: 6px 6px 2px 2px !important;
+  background: linear-gradient(180deg, var(--hs-2), var(--hs-1) 60%, color-mix(in srgb, var(--hs-1) 50%, var(--hs-3))) !important;
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--hs-1) 75%, transparent);
   transform-origin: bottom;
-  animation: hs-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hs-grow 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: filter 160ms ease, box-shadow 160ms ease;
 }
 
 [data-lw="stats-page"] [data-lw="stats-bar"].empty {
-  background: color-mix(in srgb, var(--lw-text-tertiary, #888) 25%, transparent) !important;
+  background: color-mix(in srgb, var(--hs-ink) 14%, transparent) !important;
+  box-shadow: none;
 }
 
 [data-lw="stats-page"] button:hover > [data-lw="stats-bar"],
 [data-lw="stats-page"] [data-lw="stats-bar"].selected {
-  filter: brightness(1.25);
-  box-shadow: 0 0 14px var(--hs-glow), 0 -2px 10px color-mix(in srgb, var(--hs-hue-2) 50%, transparent);
+  filter: brightness(1.35) saturate(1.2);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--hs-2) 90%, transparent);
 }
 
-[data-lw="stats-page"] button:nth-child(4n + 1) > [data-lw="stats-bar"] { animation-delay: 0ms; }
-[data-lw="stats-page"] button:nth-child(4n + 2) > [data-lw="stats-bar"] { animation-delay: 60ms; }
-[data-lw="stats-page"] button:nth-child(4n + 3) > [data-lw="stats-bar"] { animation-delay: 120ms; }
-[data-lw="stats-page"] button:nth-child(4n + 4) > [data-lw="stats-bar"] { animation-delay: 180ms; }
+[data-lw="stats-page"] [data-lw="stats-bar"].today {
+  background: linear-gradient(180deg, #fff, var(--hs-4) 40%, var(--hs-3)) !important;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--hs-4) 80%, transparent);
+}
+
+[data-lw="stats-page"] button:nth-child(4n + 2) > [data-lw="stats-bar"] { animation-delay: 70ms; }
+[data-lw="stats-page"] button:nth-child(4n + 3) > [data-lw="stats-bar"] { animation-delay: 140ms; }
+[data-lw="stats-page"] button:nth-child(4n + 4) > [data-lw="stats-bar"] { animation-delay: 210ms; }
 
 @keyframes hs-grow {
   from { transform: scaleY(0); opacity: 0; }
   to { transform: scaleY(1); opacity: 1; }
 }
 
-/* Heatmaps: the busiest cells glow. */
-[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="3"] {
-  box-shadow: 0 0 6px color-mix(in srgb, var(--hs-hue-1) 45%, transparent);
-}
-
-[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="4"] {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--hs-hue-1) 75%, transparent);
-}
-
-[data-lw="stats-page"] [data-lw="stats-heat-cell"],
-[data-lw="stats-page"] [data-lw="stats-cal-cell"] {
+/* ── Heatmaps: neon cells, the busy ones glow ──────────────────────────────────── */
+[data-lw="stats-page"] [data-lw="stats-heat-cell"] {
+  border-radius: 5px !important;
+  box-shadow: 0 0 calc(var(--heat, 0) * 14px) color-mix(in srgb, var(--hs-2) 80%, transparent);
   transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-cal-cell"] {
+  border-radius: 3px !important;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="1"] { background: color-mix(in srgb, var(--hs-6) 45%, transparent) !important; }
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="2"] { background: var(--hs-1) !important; }
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="3"] {
+  background: var(--hs-3) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hs-3) 70%, transparent);
+}
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="4"] {
+  background: var(--hs-4) !important;
+  box-shadow: 0 0 12px var(--hs-4);
 }
 
 [data-lw="stats-page"] [data-lw="stats-heat-cell"]:hover,
 [data-lw="stats-page"] [data-lw="stats-cal-cell"]:hover {
-  transform: scale(1.35);
-  box-shadow: 0 0 12px var(--hs-glow);
   position: relative;
   z-index: 1;
+  transform: scale(1.5);
+  box-shadow: 0 0 16px var(--hs-2);
 }
 
-/* Listening personality: the lead trait gets a holographic border. */
+/* ── Listening personality: trading cards, the lead one holographic ────────────── */
 [data-lw="stats-page"] [data-lw="stats-persona"] {
   position: relative;
-  border: 1px solid color-mix(in srgb, var(--hs-hue-1) 22%, transparent);
+  border-radius: 16px !important;
+  border: 1px solid color-mix(in srgb, var(--hs-1) 35%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--hs-1) 20%, transparent), color-mix(in srgb, var(--hs-2) 6%, transparent)) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-lw="stats-page"] [data-lw="stats-persona"]:hover {
+  transform: translateY(-3px) rotate(-0.6deg);
 }
 
 [data-lw="stats-page"] [data-lw="stats-persona"][data-lead="true"] {
-  border-color: transparent;
+  border: 2px solid transparent;
   background:
-    linear-gradient(color-mix(in srgb, var(--lw-surface, #161616) 88%, transparent), color-mix(in srgb, var(--lw-surface, #161616) 88%, transparent)) padding-box,
-    conic-gradient(from var(--hs-angle, 0deg), var(--hs-hue-1), var(--hs-hue-2), #b46bff, #ffd166, var(--hs-hue-1)) border-box !important;
-  box-shadow: 0 0 24px -4px var(--hs-glow);
-  animation: hs-holo 6s linear infinite;
+    linear-gradient(160deg, color-mix(in srgb, var(--hs-1) 22%, var(--hs-glass)), var(--hs-glass)) padding-box,
+    conic-gradient(from var(--hs-angle, 0deg), var(--hs-1), var(--hs-2), var(--hs-5), var(--hs-4), var(--hs-3), var(--hs-1)) border-box !important;
+  box-shadow: 0 0 40px -6px color-mix(in srgb, var(--hs-1) 85%, transparent);
+  animation: hs-holo 5s linear infinite;
 }
 
 @property --hs-angle {
@@ -228,12 +348,17 @@
   to { --hs-angle: 360deg; }
 }
 
-/* Calm when asked. */
+/* ── Calm when asked ───────────────────────────────────────────────────────────── */
 :root[data-reduced-motion] [data-lw="stats-page"] *,
 :root[data-reduced-motion] [data-lw="stats-page"]::before,
 :root[data-performance="true"] [data-lw="stats-page"] *,
 :root[data-performance="true"] [data-lw="stats-page"]::before {
   animation: none !important;
+}
+
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-card"],
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-tile"] {
+  backdrop-filter: none;
 }
 
 :root[data-reduced-motion] [data-lw="stats-page"] [data-lw="stats-tile"]::after,
