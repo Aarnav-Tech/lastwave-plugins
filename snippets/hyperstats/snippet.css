@@ -1,107 +1,217 @@
-/* Hyperstats 3: Statistics as a calm, professional dashboard.
+/* Hyperstats 3.1: Statistics as a premium editorial dashboard.
    Hooks (LastWave 2.6+): stats-page, stats-card[data-card], stats-tile[data-tile],
    stats-tile-value, stats-rank[data-rank][data-kind], stats-rank-bar, stats-bar,
    stats-heat-cell, stats-cal-cell[data-level], stats-persona[data-persona][data-lead],
-   stats-persona-meter. One accent (--lw-accent), no glow, no animation. */
+   stats-persona-meter. Everything follows your accent (--lw-accent); no neon, no looping motion. */
 
 [data-lw="stats-page"] {
-  --hs-accent: var(--lw-accent, #7c5cff);
-  --hs-card: color-mix(in srgb, var(--lw-text-primary, #fff) 3.5%, var(--lw-surface, #15161c));
-  --hs-line: color-mix(in srgb, var(--lw-text-primary, #fff) 8%, transparent);
-  --hs-track: color-mix(in srgb, var(--lw-text-primary, #fff) 8%, transparent);
+  --hs-a: var(--lw-accent, #7c5cff);
+  --hs-ink: var(--lw-text-primary, #fff);
+  --hs-glass: color-mix(in srgb, var(--hs-ink) 4.5%, color-mix(in srgb, var(--lw-surface, #15161c) 78%, transparent));
+  --hs-edge-hi: color-mix(in srgb, var(--hs-ink) 16%, transparent);
+  --hs-edge-lo: color-mix(in srgb, var(--hs-ink) 4%, transparent);
+  --hs-shadow: 0 1px 0 color-mix(in srgb, var(--hs-ink) 7%, transparent) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  position: relative;
+  isolation: isolate;
 }
 
-/* ── Title ─────────────────────────────────────────────────────────────────────── */
+:root[data-theme="light"] [data-lw="stats-page"] {
+  --hs-glass: color-mix(in srgb, #fff 72%, transparent);
+  --hs-edge-hi: rgba(0, 0, 0, 0.1);
+  --hs-edge-lo: rgba(0, 0, 0, 0.03);
+  --hs-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 16px 36px -22px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Backdrop: one soft pool of accent light behind the header, fading into the page ── */
+[data-lw="stats-page"]::before {
+  content: "";
+  position: absolute;
+  inset: -24px 0 auto;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 12% 0%, color-mix(in srgb, var(--hs-a) 22%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 88% 8%, color-mix(in srgb, var(--hs-a) 10%, transparent), transparent 70%);
+  mask-image: linear-gradient(180deg, #000 40%, transparent);
+}
+
+/* ── Title: large display type with an accent rule ─────────────────────────────── */
 [data-lw="stats-page"] > header h1 {
-  font-weight: 700 !important;
-  letter-spacing: -0.6px !important;
+  font-size: 34px !important;
+  font-weight: 750 !important;
+  letter-spacing: -1px !important;
 }
 
-/* ── Cards and tiles: flat surface, hairline border, soft depth ────────────────── */
+[data-lw="stats-page"] > header h1::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--hs-a), color-mix(in srgb, var(--hs-a) 30%, transparent));
+}
+
+/* ── Cards & tiles: frosted glass, fine gradient edge, real depth ──────────────── */
 [data-lw="stats-page"] [data-lw="stats-card"],
 [data-lw="stats-page"] [data-lw="stats-tile"] {
-  border: 1px solid var(--hs-line) !important;
-  border-radius: 14px !important;
-  background: var(--hs-card) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+  border: 1px solid transparent !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(var(--hs-glass), var(--hs-glass)) padding-box,
+    linear-gradient(160deg, var(--hs-edge-hi), var(--hs-edge-lo) 55%, color-mix(in srgb, var(--hs-a) 22%, transparent)) border-box !important;
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--hs-shadow) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
 }
 
 [data-lw="stats-page"] [data-lw="stats-card"] {
-  padding: 18px !important;
+  padding: 20px !important;
 }
 
-/* Card header: small neutral icon chip, accent only on the glyph. */
+[data-lw="stats-page"] [data-lw="stats-tile"]:hover,
+[data-lw="stats-page"] [data-lw="stats-card"]:hover {
+  transform: translateY(-2px);
+}
+
+/* Card header: accent-tinted icon chip, confident title. */
 [data-lw="stats-page"] [data-lw="stats-card"] > div:first-child > span:first-child,
 [data-lw="stats-page"] [data-lw="stats-tile"] > div:first-child > span:first-child {
-  width: 26px !important;
-  height: 26px !important;
-  border-radius: 7px !important;
-  background: color-mix(in srgb, var(--lw-text-primary, #fff) 6%, transparent) !important;
-  color: var(--hs-accent) !important;
-  box-shadow: none !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  color: var(--hs-a) !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--hs-a) 24%, transparent), color-mix(in srgb, var(--hs-a) 8%, transparent)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-a) 30%, transparent);
 }
 
 [data-lw="stats-page"] [data-lw="stats-card"] h2 {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.2px;
 }
 
-/* ── Metric tiles: clear numbers, nothing else ─────────────────────────────────── */
+/* ── Metric tiles: big tabular numbers over a soft accent corner ───────────────── */
 [data-lw="stats-page"] [data-lw="stats-tile"] {
-  background: var(--hs-card) !important;
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"]::before {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hs-a) 18%, transparent), transparent 70%);
 }
 
 [data-lw="stats-page"] [data-lw="stats-tile-value"] {
-  font-weight: 700 !important;
-  letter-spacing: -0.8px !important;
+  font-size: 36px !important;
+  font-weight: 750 !important;
+  letter-spacing: -1.4px !important;
+  line-height: 1.05 !important;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Rankings: plain numbers, top three just set in the primary ink ────────────── */
+/* ── Rankings: accent podium for the top three, lifted #1 row ──────────────────── */
 [data-lw="stats-page"] [data-lw="stats-rank"] {
-  border-radius: 8px !important;
+  border-radius: 12px !important;
+  transition: background-color 160ms ease;
 }
 
 [data-lw="stats-page"] [data-lw="stats-rank"] > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 26px !important;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px !important;
+  font-weight: 700 !important;
   color: var(--lw-text-tertiary) !important;
-  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
 }
 
 [data-lw="stats-page"] [data-lw="stats-rank"]:is([data-rank="1"], [data-rank="2"], [data-rank="3"]) > span:first-child {
-  color: var(--lw-text-primary) !important;
-  font-weight: 700 !important;
+  color: var(--hs-a) !important;
+  background: color-mix(in srgb, var(--hs-a) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-a) 28%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] > span:first-child {
+  color: var(--lw-on-accent, #fff) !important;
+  background: linear-gradient(160deg, var(--hs-a), color-mix(in srgb, var(--hs-a) 70%, #000));
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--hs-a) 70%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-a) 11%, transparent), transparent 80%) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] [data-lw="artwork"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hs-a) 60%, transparent), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-lw="stats-page"] div:has(> [data-lw="stats-rank-bar"]) {
-  height: 3px !important;
-  background: var(--hs-track) !important;
+  height: 5px !important;
+  background: color-mix(in srgb, var(--hs-ink) 8%, transparent) !important;
 }
 
 [data-lw="stats-page"] [data-lw="stats-rank-bar"],
 [data-lw="stats-page"] [data-lw="stats-persona-meter"] {
-  background: var(--hs-accent) !important;
-  box-shadow: none !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-a) 55%, transparent), var(--hs-a)) !important;
 }
 
-/* ── Activity chart: solid columns, slightly rounded tops ──────────────────────── */
-[data-lw="stats-page"] [data-lw="stats-bar"] {
-  border-radius: 3px 3px 1px 1px !important;
+/* ── Activity chart: gradient columns, crisp rounded tops ──────────────────────── */
+[data-lw="stats-page"] [data-lw="stats-bar"]:not(.empty) {
+  border-radius: 5px 5px 2px 2px !important;
+  background: linear-gradient(180deg, var(--hs-a), color-mix(in srgb, var(--hs-a) 45%, transparent)) !important;
 }
 
-/* ── Listening personality: quiet cards, the lead one marked by an accent edge ─── */
+[data-lw="stats-page"] [data-lw="stats-bar"].today,
+[data-lw="stats-page"] [data-lw="stats-bar"].selected {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hs-a) 70%, #fff), var(--hs-a)) !important;
+}
+
+/* ── Heatmap & calendar: rounded cells on the accent ramp ──────────────────────── */
+[data-lw="stats-page"] [data-lw="stats-heat-cell"] {
+  border-radius: 5px !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-cal-cell"] {
+  border-radius: 4px !important;
+}
+
+/* ── Listening personality: quiet cards, the lead one set apart ────────────────── */
 [data-lw="stats-page"] [data-lw="stats-persona"] {
-  border-radius: 12px !important;
-  border: 1px solid var(--hs-line);
-  background: var(--hs-card) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--hs-edge-lo);
+  background: color-mix(in srgb, var(--hs-ink) 3%, transparent) !important;
 }
 
 [data-lw="stats-page"] [data-lw="stats-persona"][data-lead="true"] {
-  border-color: color-mix(in srgb, var(--hs-accent) 45%, transparent);
-  background: color-mix(in srgb, var(--hs-accent) 6%, var(--hs-card)) !important;
+  border-color: color-mix(in srgb, var(--hs-a) 40%, transparent);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--hs-a) 20%, transparent), color-mix(in srgb, var(--hs-a) 4%, transparent) 70%) !important;
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--hs-a) 70%, transparent);
 }
 
-:root[data-theme="light"] [data-lw="stats-page"] [data-lw="stats-card"],
-:root[data-theme="light"] [data-lw="stats-page"] [data-lw="stats-tile"] {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+/* ── Calm when asked ───────────────────────────────────────────────────────────── */
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-card"],
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-tile"] {
+  backdrop-filter: none;
+}
+
+:root[data-reduced-motion] [data-lw="stats-page"] *,
+:root[data-performance="true"] [data-lw="stats-page"] * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="stats-page"] * {
+    transition: none !important;
+  }
 }
