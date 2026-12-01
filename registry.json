@@ -523,20 +523,20 @@
       "id": "hyperstats",
       "name": "Hyperstats",
       "type": "snippet",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "apiVersion": 1,
       "minAppVersion": "2.6.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
       },
-      "description": "Turns Statistics into a neon command deck: a big aurora backdrop, neon-framed glass cards, a different colour for every tile with huge glowing numbers, medal badges and a gold champion row, thick flowing rank bars, neon chart columns, a recoloured listening calendar and holographic personality cards.",
+      "description": "Gives Statistics a calm, professional dashboard look: flat cards with hairline borders, quiet icon chips, clean tabular numbers, plain rank numbers and single-accent bars. No glow, gradients or animation.",
       "tags": [
         "statistics",
         "dashboard",
-        "glow",
-        "animated",
-        "aurora"
+        "minimal",
+        "clean",
+        "professional"
       ],
       "previews": [],
       "swatch": [
