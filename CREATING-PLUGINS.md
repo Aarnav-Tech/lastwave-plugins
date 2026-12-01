@@ -87,7 +87,7 @@ What each field does:
 | `type` | yes | `palette`, `snippet`, `theme` or `widget`. |
 | `version` | yes | Semver like `1.2.0`. The Store offers an update whenever this differs from what's installed, so bump it every time you publish a change. |
 | `apiVersion` | yes | Must be `1`. Anything else is refused and the plugin is switched off. |
-| `minAppVersion` | no | Shown to users, but **not enforced** today. Don't rely on it to stop old versions installing your plugin. |
+| `minAppVersion` | no | The oldest LastWave your plugin works with, like `3.0.0`. Older versions of the app refuse to install it and switch it off if it's already installed, with a message asking the user to update. Set it whenever you use something that only newer versions have. |
 | `author` | yes | `{ "name", "github" }`. |
 | `description` | yes | One or two sentences for the Store card. Say what it looks like, not how great it is. |
 | `tags` | no | Lowercase words used for Store filtering. |
@@ -380,32 +380,26 @@ It's namespaced to your plugin, so you can't clash with anyone else. Keep it sma
 
 **`LastWave.version`**: the API version string.
 
-### Events, and an important catch
+### Events
 
 ```js
 const off = LastWave.events.on('trackChange', (track) => { /* … */ });
 ```
 
-| Event | Payload |
-| --- | --- |
-| `trackChange` | the new track |
-| `playState` | `{ isPlaying }` |
-| `progress` | `{ positionSec, durationSec }` |
-| `queueUpdate` | the queue (array of tracks) |
+| Event | Payload | When it fires |
+| --- | --- | --- |
+| `trackChange` | the new track | whenever the playing song changes, including when one ends and the next starts |
+| `playState` | `{ isPlaying }` | play/pause from anywhere: the app, media keys, the Windows media flyout |
+| `progress` | `{ positionSec, durationSec }` | several times a second while playing, and on every seek |
+| `queueUpdate` | the queue (array of tracks) | whenever the queue changes |
 
-The catch: these fire when something happens **through the LastWave interface**, such as clicking a song, pressing play, seeking or editing the queue. They do **not** reliably fire when the player changes on its own: a song ending and the next one starting, a pause from your keyboard's media keys, or playback controlled from the Windows media flyout. `progress` in particular only fires on a seek, not while a song plays.
+Each `on` returns a function that removes the listener. Call it in your cleanup.
 
-So for anything that has to stay correct, like a clock, a progress bar or "now playing" text, poll instead. It's cheap:
+For drawing something that moves smoothly, like a progress bar, a clock or a visualiser, it's still better to read `getPosition()` inside your own `requestAnimationFrame` loop. `progress` arrives a few times a second, which is plenty for text but looks steppy for animation:
 
 ```js
-let lastId = null;
 let raf = 0;
 const tick = () => {
-  const track = LastWave.player.getCurrentTrack();
-  if (track?.id !== lastId) {
-    lastId = track?.id ?? null;
-    renderTrack(track);                       // only when it really changed
-  }
   renderProgress(LastWave.player.getPosition(), LastWave.player.getDuration());
   raf = requestAnimationFrame(tick);
 };
@@ -413,7 +407,7 @@ raf = requestAnimationFrame(tick);
 // in your cleanup: cancelAnimationFrame(raf);
 ```
 
-Use events as a nice-to-have for instant reactions, and polling as the source of truth.
+(In LastWave versions before 3.0 these events only fired for actions taken inside the app, so a song ending on its own sent nothing. If you support older versions, poll `getCurrentTrack()` as a fallback.)
 
 ### Adding to the interface
 
@@ -840,7 +834,10 @@ Check that you're targeting a `data-lw` hook (not a class name that changed), ad
 Your cleanup isn't undoing everything, or your script assumed it would only ever start once. Switch your theme off and on a few times while testing.
 
 **My progress bar or now-playing text gets stuck when a song ends by itself.**
-You're relying on events. Poll with `getCurrentTrack()` / `getPosition()`. See [the catch](#events-and-an-important-catch).
+You're on a LastWave older than 3.0, where events only fired for actions taken in the app. Set `minAppVersion` to `3.0.0`, or poll `getCurrentTrack()` / `getPosition()`. See [Events](#events).
+
+**Users on an older LastWave say my plugin won't install.**
+That's `minAppVersion` doing its job: their app is older than the version you asked for. They need to update LastWave.
 
 **My visualiser stops.**
 Nothing is playing, Performance Mode is on, or the window is hidden. That's expected. Draw an idle state.
