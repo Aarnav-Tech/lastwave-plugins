@@ -119,6 +119,11 @@ background: var(--lw-surface-raised, var(--lw-bg-elevated, #1e1e1e));
 - `data-lw="lyrics-view"` / `data-lw="lyrics-line"` (`data-active="true|false"`) — Karaoke lyrics view
 - `data-lw="queue-panel"` / `data-lw="equalizer-panel"` / `data-lw="canvas-panel"` — Side drawers
 - `data-lw="settings-page"` — Settings screen
+- `data-lw="stats-page"` — Statistics screen (2.6+). Inside it:
+  - `stats-card` (`data-card="listening-activity|top-tracks|…"`, the card title slugified) and `stats-tile` (`data-tile="time-listened|plays|…"`) with its big number `stats-tile-value`
+  - `stats-rank` (`data-rank="1…n"`, `data-kind="track|artist|album"`) and its share bar `stats-rank-bar`
+  - `stats-bar` (activity chart bar, `.empty` / `.selected`), `stats-heat-cell` (listening clock), `stats-cal-cell` (`data-level="0…4"`, past-year calendar)
+  - `stats-persona` (`data-persona="night-owl|explorer|loyalist|…"`, `data-lead="true"` on the strongest trait) and its `stats-persona-meter`
 - `data-lw="plugin-store-header"` / `data-lw="plugin-store-card"` / `data-lw="plugin-detail-view"` — Storefront views
 - `data-lw="custom-app-view"` — Host container for mounted custom routes & shell overrides
 - `data-lw-slot="widgets"` — Mount slot for sandboxed widget iframes

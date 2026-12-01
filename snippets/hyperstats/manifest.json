@@ -1,0 +1,18 @@
+{
+  "id": "hyperstats",
+  "name": "Hyperstats",
+  "type": "snippet",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "2.6.0",
+  "author": {
+    "name": "Clash Projects Community",
+    "github": "Clash-Projects"
+  },
+  "description": "Turns Statistics into a glowing dashboard: aurora backdrop, gradient numbers with a light sweep, gold/silver/bronze podiums, shimmering rank bars, bars that grow in, glowing heatmaps and a holographic lead personality badge.",
+  "tags": ["statistics", "dashboard", "glow", "animated", "aurora"],
+  "previews": [],
+  "swatch": ["#0b0f1e", "#7c5cff", "#3ee6ff"],
+  "updatedAt": "2026-12-01",
+  "entry": "snippet.css"
+}

@@ -1,0 +1,252 @@
+/* Hyperstats: Statistics as a glowing dashboard.
+   Hooks (LastWave 2.6+): stats-page, stats-card[data-card], stats-tile[data-tile],
+   stats-tile-value, stats-rank[data-rank][data-kind], stats-rank-bar, stats-bar,
+   stats-heat-cell, stats-cal-cell[data-level], stats-persona[data-persona][data-lead],
+   stats-persona-meter. Everything follows your accent (--lw-accent); the second hue is
+   --hs-hue-2 below. */
+
+[data-lw="stats-page"] {
+  --hs-hue-1: var(--lw-accent, #7c5cff);
+  --hs-hue-2: #3ee6ff;
+  --hs-gold: #ffd166;
+  --hs-silver: #d6deeb;
+  --hs-bronze: #e0995e;
+  --hs-glow: color-mix(in srgb, var(--hs-hue-1) 55%, transparent);
+  position: relative;
+  isolation: isolate;
+}
+
+/* Aurora wash behind the whole page, drifting slowly. */
+[data-lw="stats-page"]::before {
+  content: "";
+  position: absolute;
+  inset: -40px -24px auto;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 60% at 15% 20%, color-mix(in srgb, var(--hs-hue-1) 26%, transparent), transparent 70%),
+    radial-gradient(35% 55% at 85% 10%, color-mix(in srgb, var(--hs-hue-2) 18%, transparent), transparent 70%),
+    radial-gradient(30% 50% at 55% 60%, color-mix(in srgb, #b46bff 14%, transparent), transparent 70%);
+  filter: blur(8px);
+  animation: hs-aurora 18s ease-in-out infinite alternate;
+}
+
+@keyframes hs-aurora {
+  from { transform: translate3d(-2%, 0, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* Cards: glass that lights up in the accent on hover. */
+[data-lw="stats-page"] [data-lw="stats-card"],
+[data-lw="stats-page"] [data-lw="stats-tile"] {
+  border-color: color-mix(in srgb, var(--hs-hue-1) 18%, transparent) !important;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--hs-hue-1) 9%, transparent), transparent 55%),
+    color-mix(in srgb, var(--lw-surface, #161616) 82%, transparent) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-card"]:hover,
+[data-lw="stats-page"] [data-lw="stats-tile"]:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--hs-hue-1) 45%, transparent) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--hs-hue-1) 25%, transparent),
+    0 0 28px -6px var(--hs-glow);
+}
+
+/* Metric tiles: gradient numbers with a slow light sweep across the tile. */
+[data-lw="stats-page"] [data-lw="stats-tile"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: hs-sweep 7s ease-in-out infinite;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(2)::after { animation-delay: 0.6s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(3)::after { animation-delay: 1.2s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(4)::after { animation-delay: 1.8s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(5)::after { animation-delay: 2.4s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(6)::after { animation-delay: 3s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(7)::after { animation-delay: 3.6s; }
+[data-lw="stats-page"] [data-lw="stats-tile"]:nth-child(8)::after { animation-delay: 4.2s; }
+
+@keyframes hs-sweep {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile-value"] {
+  background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--hs-hue-1) 70%, #fff) 55%, var(--hs-hue-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--hs-hue-1) 35%, transparent));
+}
+
+:root[data-theme="light"] [data-lw="stats-page"] [data-lw="stats-tile-value"] {
+  background: linear-gradient(90deg, #1b1a19 0%, color-mix(in srgb, var(--hs-hue-1) 80%, #000) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
+}
+
+/* Rankings: podium colours for the top three, a medal rail on the left. */
+[data-lw="stats-page"] [data-lw="stats-rank"] {
+  position: relative;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"],
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"],
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] {
+  --hs-medal: var(--hs-gold);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hs-medal) 13%, transparent), transparent 60%);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"] { --hs-medal: var(--hs-silver); }
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] { --hs-medal: var(--hs-bronze); }
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"]::before,
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"]::before,
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--hs-medal);
+  box-shadow: 0 0 10px var(--hs-medal);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] > span:first-child,
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="2"] > span:first-child,
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="3"] > span:first-child {
+  color: var(--hs-medal) !important;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--hs-medal) 70%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] [data-lw="artwork"] {
+  box-shadow: 0 0 0 2px var(--hs-gold), 0 0 16px color-mix(in srgb, var(--hs-gold) 55%, transparent);
+}
+
+/* Share bars: accent to cyan, with a shimmer running along them. */
+[data-lw="stats-page"] [data-lw="stats-rank-bar"],
+[data-lw="stats-page"] [data-lw="stats-persona-meter"] {
+  background: linear-gradient(90deg, var(--hs-hue-1), #b46bff, var(--hs-hue-2), var(--hs-hue-1)) !important;
+  background-size: 300% 100% !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hs-hue-1) 60%, transparent);
+  animation: hs-flow 5s linear infinite;
+}
+
+@keyframes hs-flow {
+  to { background-position: 300% 0; }
+}
+
+/* Activity chart: bars grow in one after another and glow on hover. */
+[data-lw="stats-page"] [data-lw="stats-bar"] {
+  background: linear-gradient(180deg, var(--hs-hue-2), var(--hs-hue-1)) !important;
+  transform-origin: bottom;
+  animation: hs-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: filter 160ms ease, box-shadow 160ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-bar"].empty {
+  background: color-mix(in srgb, var(--lw-text-tertiary, #888) 25%, transparent) !important;
+}
+
+[data-lw="stats-page"] button:hover > [data-lw="stats-bar"],
+[data-lw="stats-page"] [data-lw="stats-bar"].selected {
+  filter: brightness(1.25);
+  box-shadow: 0 0 14px var(--hs-glow), 0 -2px 10px color-mix(in srgb, var(--hs-hue-2) 50%, transparent);
+}
+
+[data-lw="stats-page"] button:nth-child(4n + 1) > [data-lw="stats-bar"] { animation-delay: 0ms; }
+[data-lw="stats-page"] button:nth-child(4n + 2) > [data-lw="stats-bar"] { animation-delay: 60ms; }
+[data-lw="stats-page"] button:nth-child(4n + 3) > [data-lw="stats-bar"] { animation-delay: 120ms; }
+[data-lw="stats-page"] button:nth-child(4n + 4) > [data-lw="stats-bar"] { animation-delay: 180ms; }
+
+@keyframes hs-grow {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* Heatmaps: the busiest cells glow. */
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="3"] {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--hs-hue-1) 45%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-cal-cell"][data-level="4"] {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--hs-hue-1) 75%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-heat-cell"],
+[data-lw="stats-page"] [data-lw="stats-cal-cell"] {
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+[data-lw="stats-page"] [data-lw="stats-heat-cell"]:hover,
+[data-lw="stats-page"] [data-lw="stats-cal-cell"]:hover {
+  transform: scale(1.35);
+  box-shadow: 0 0 12px var(--hs-glow);
+  position: relative;
+  z-index: 1;
+}
+
+/* Listening personality: the lead trait gets a holographic border. */
+[data-lw="stats-page"] [data-lw="stats-persona"] {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--hs-hue-1) 22%, transparent);
+}
+
+[data-lw="stats-page"] [data-lw="stats-persona"][data-lead="true"] {
+  border-color: transparent;
+  background:
+    linear-gradient(color-mix(in srgb, var(--lw-surface, #161616) 88%, transparent), color-mix(in srgb, var(--lw-surface, #161616) 88%, transparent)) padding-box,
+    conic-gradient(from var(--hs-angle, 0deg), var(--hs-hue-1), var(--hs-hue-2), #b46bff, #ffd166, var(--hs-hue-1)) border-box !important;
+  box-shadow: 0 0 24px -4px var(--hs-glow);
+  animation: hs-holo 6s linear infinite;
+}
+
+@property --hs-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes hs-holo {
+  to { --hs-angle: 360deg; }
+}
+
+/* Calm when asked. */
+:root[data-reduced-motion] [data-lw="stats-page"] *,
+:root[data-reduced-motion] [data-lw="stats-page"]::before,
+:root[data-performance="true"] [data-lw="stats-page"] *,
+:root[data-performance="true"] [data-lw="stats-page"]::before {
+  animation: none !important;
+}
+
+:root[data-reduced-motion] [data-lw="stats-page"] [data-lw="stats-tile"]::after,
+:root[data-performance="true"] [data-lw="stats-page"] [data-lw="stats-tile"]::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="stats-page"] *,
+  [data-lw="stats-page"]::before {
+    animation: none !important;
+  }
+  [data-lw="stats-page"] [data-lw="stats-tile"]::after {
+    display: none;
+  }
+}
