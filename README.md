@@ -12,8 +12,8 @@ Supports **4 mod types** only (no keymaps):
 
 - `palettes/`, `themes/`, `snippets/`, `widgets/` — First-party (`source: "official"`) plugins maintained in this repository.
 - `registry.json` — Unified index supporting both `official` in-repo entries and `external` community repositories pinned to exact 40-character git commit SHAs.
-- `THEMING.md` — Stable CSS token reference, semantic `data-lw-*` selectors, widget API docs, and submission guide.
+- `CREATING-PLUGINS.md` — The full guide: every plugin type, CSS tokens, `data-lw` hooks, theme scripts and the `LastWave` API, visualisers, widgets, local testing and submitting.
 
 ## Submitting a Community Plugin
 
-See [THEMING.md](./THEMING.md) for the `manifest.json` schema, preview guidelines (up to 10 `16:10` screenshots), and instructions for opening a pull request linking your pinned GitHub commit (`source: "external"`).
+See [CREATING-PLUGINS.md](./CREATING-PLUGINS.md) for the `manifest.json` schema, preview guidelines (up to 10 `16:10` screenshots, optional but recommended), and how to open a pull request linking your pinned GitHub commit (`source: "external"`).
