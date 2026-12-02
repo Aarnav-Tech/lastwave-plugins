@@ -54,7 +54,7 @@ my-plugin/
 ├── theme.js           ← optional, themes only (see below)
 ├── README.md          ← optional, shown on the plugin's Store page
 └── previews/
-    └── 1.png          ← at least one screenshot if you want to publish
+    └── 1.png          ← screenshots for the Store (recommended)
 ```
 
 A complete manifest:
@@ -91,7 +91,7 @@ What each field does:
 | `author` | yes | `{ "name", "github" }`. |
 | `description` | yes | One or two sentences for the Store card. Say what it looks like, not how great it is. |
 | `tags` | no | Lowercase words used for Store filtering. |
-| `previews` | for publishing | 1 to 10 image paths, relative to the folder. 16:10 looks best (1280×800 is a good size). The registry check rejects entries with none. |
+| `previews` | recommended | Up to 10 image paths, relative to the folder. 16:10 looks best (1280×800 is a good size). Without any, the Store card shows your `swatch` colours instead, but a real screenshot sells a plugin far better. |
 | `swatch` | no | `[background, surface, accent]` colours shown on the Store card. |
 | `updatedAt` | no | `YYYY-MM-DD`. |
 | `entry` | yes | The main file: `colors.json`, `snippet.css`, `theme.css` or `widget.js`. |
@@ -755,7 +755,7 @@ Every pull request (and every push to `main`) runs `.github/workflows/validate-p
 - has an id that isn't lowercase kebab-case, or reuses someone else's id
 - has a `type` or `source` it doesn't recognise, or an `apiVersion` other than 1
 - is missing `author.name` / `author.github`, a `description`, a `tags` array or a valid `updatedAt` date
-- has **zero or more than ten previews**, or (for official plugins) points at preview files that don't exist
+- has more than ten previews, or (for official plugins) points at preview files that don't exist
 - (official) has no folder, no manifest, or a manifest whose `id`, `type`, `apiVersion` or `entry` doesn't match the registry
 - (external) has a malformed commit SHA, or the `manifest.json` at that commit can't be fetched or doesn't match
 
@@ -765,7 +765,7 @@ Because it checks everything, one bad entry makes every run fail until it's fixe
 
 - [ ] `version` bumped (the Store only offers updates when it changes)
 - [ ] `updatedAt` set to today
-- [ ] at least one preview, 16:10, showing the plugin in real use
+- [ ] a preview or two, 16:10, showing the plugin in real use (or at least a `swatch`)
 - [ ] the manifest's `id`, `type`, `entry` and `apiVersion` match the registry entry
 - [ ] tested with a local install, including switching it off again (does your cleanup really remove everything?)
 - [ ] looked at it in light mode and with Performance Mode on, if it's a snippet
