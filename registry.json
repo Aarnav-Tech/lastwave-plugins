@@ -252,6 +252,42 @@
       "stars": 0
     },
     {
+      "id": "catppuccin-tui-mocha",
+      "name": "Catppuccin TUI \u00b7 Mocha",
+      "type": "theme",
+      "source": "external",
+      "version": "0.1.2",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "NONDEADER",
+        "github": "NONDEADER"
+      },
+      "description": "A terminal-inspired Mocha theme with monospace type, outlined panels, mauve playback accents, and lavender focus states.",
+      "tags": [
+        "catppuccin",
+        "mocha",
+        "dark",
+        "terminal",
+        "monospace",
+        "minimal"
+      ],
+      "previews": [
+        "previews/library.png",
+        "previews/settings.png",
+        "previews/store.png"
+      ],
+      "swatch": [
+        "#1e1e2e",
+        "#181825",
+        "#cba6f7"
+      ],
+      "updatedAt": "2026-12-03",
+      "repo": "NONDEADER/lastwave-catppuccin-tui",
+      "commit": "eac58d96495d9224915a995e3c2a9e84d9ab64fc",
+      "subpath": ""
+    },
+    {
       "id": "cassette-deck",
       "name": "Cassette Deck",
       "type": "widget",
