@@ -14,13 +14,27 @@
         "github": "NONDEADER"
       },
       "description": "A Mocha pixel cat that dances while music plays, rests when paused, and keeps time with a terminal progress bar.",
-      "tags": ["catppuccin", "mocha", "cat", "terminal", "now-playing", "pixel-art"],
-      "previews": ["previews/companion.png"],
-      "swatch": ["#1e1e2e", "#181825", "#cba6f7"],
+      "tags": [
+        "catppuccin",
+        "mocha",
+        "cat",
+        "terminal",
+        "now-playing",
+        "pixel-art"
+      ],
+      "previews": [
+        "previews/companion.png"
+      ],
+      "swatch": [
+        "#1e1e2e",
+        "#181825",
+        "#cba6f7"
+      ],
       "updatedAt": "2026-12-03",
       "repo": "NONDEADER/lastwave-catppuccin-companion",
       "commit": "4757dcfd4aec614ac825411e478518e19fa2afe1",
-      "subpath": ""
+      "subpath": "",
+      "stars": 0
     },
     {
       "id": "gta-vi-vice-dusk",
@@ -285,7 +299,8 @@
       "updatedAt": "2026-12-03",
       "repo": "NONDEADER/lastwave-catppuccin-tui",
       "commit": "eac58d96495d9224915a995e3c2a9e84d9ab64fc",
-      "subpath": ""
+      "subpath": "",
+      "stars": 0
     },
     {
       "id": "cassette-deck",
