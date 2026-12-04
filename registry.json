@@ -758,6 +758,66 @@
       "source": "official",
       "path": "snippets/hyperstats",
       "entry": "snippet.css"
+    },
+        {
+      "id": "better-ui-lw",
+      "name": "Better UI",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "m4shere",
+        "github": "m4shere"
+      },
+      "description": "Pure-black canvas, Apple Music iOS liquid glass morphism, and Spotify-clean three-pane desktop layout with dynamic artwork cover glow, crisp vector icons, and an inline appearance control center.",
+      "tags": [
+        "noir",
+        "liquid-glass",
+        "apple-music",
+        "spotify",
+        "dark",
+        "oled",
+        "glass",
+        "clean",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": [],
+      "swatch": [
+        "#000000",
+        "#0d0d0f",
+        "#ffffff",
+        "#1c1c1e"
+      ],
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "swatch": ["#000000", "#0d0d0f", "#ffffff"]
+        },
+        {
+          "id": "liquid",
+          "name": "Liquid Glass",
+          "swatch": ["#060608", "#16161b", "#f5f5f7"]
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify Studio",
+          "swatch": ["#000000", "#121212", "#1ED760"]
+        },
+        {
+          "id": "obsidian",
+          "name": "OLED Pure",
+          "swatch": ["#000000", "#08080a", "#ffffff"]
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "repo": "m4shere/Better-UI-LW",
+      "commit": "f1e2a7f7999e3f311131f75b6eff61f00bf8dfe1",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
