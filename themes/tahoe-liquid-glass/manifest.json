@@ -1,0 +1,31 @@
+{
+  "id": "tahoe-liquid-glass",
+  "name": "Tahoe Liquid Glass",
+  "type": "theme",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "3.0.0",
+  "author": {
+    "name": "jsjaggi",
+    "github": "jsjaggi"
+  },
+  "description": "macOS 26 Tahoe / iOS 26 Liquid Glass reimagining of LastWave: floating frosted sidebar, top transport and Now Playing capsules, artwork-tinted ambience, crimson accents and 49 SF-style icons, in Tahoe (Dark) and Daylight (Light).",
+  "tags": ["dark", "light", "glass", "apple", "music", "translucent", "tahoe", "icon-pack", "liquid-glass"],
+  "previews": ["preview.png"],
+  "swatch": ["#161618", "#242428", "#FA243C"],
+  "updatedAt": "2026-12-05",
+  "entry": "theme.css",
+  "script": "theme.js",
+  "variants": [
+    {
+      "id": "tahoe",
+      "name": "Tahoe (Dark)",
+      "swatch": ["#161618", "#242428", "#FA243C"]
+    },
+    {
+      "id": "daylight",
+      "name": "Daylight (Light)",
+      "swatch": ["#F5F5F7", "#FFFFFF", "#FA243C"]
+    }
+  ]
+}
